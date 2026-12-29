@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaLab — Aprenda Idiomas com IA e Ciência</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root, [data-theme="obsidian"] {
+      --bg: #0B0E14;
+      --bg-elevated: #121722;
+      --bg-hover: #1A2130;
+      --border: #1F2937;
+      --text: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent: #6366F1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --phonetic: #38BDF8;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+    }
+    [data-theme="emerald"] {
+      --bg: #08100D;
+      --bg-elevated: #0F1A15;
+      --bg-hover: #16261F;
+      --border: #1E332A;
+      --text: #F0FDF4;
+      --text-muted: #94A3B8;
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --phonetic: #A3E635;
+      --success: #34D399;
+      --warning: #FBBF24;
+      --danger: #F87171;
+    }
+    [data-theme="amber"] {
+      --bg: #0D0B08;
+      --bg-elevated: #16130E;
+      --bg-hover: #211C14;
+      --border: #2E271C;
+      --text: #FFFBEB;
+      --text-muted: #A8A29E;
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --phonetic: #67E8F9;
+      --success: #10B981;
+      --warning: #FBBF24;
+      --danger: #EF4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-app { background-color: var(--bg); }
+    .bg-card { background-color: var(--bg-elevated); }
+    .bg-hover:hover { background-color: var(--bg-hover); }
+    .border-app { border-color: var(--border); }
+    .text-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent); }
+    .bg-accent { background-color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .text-phonetic { color: var(--phonetic); }
+
+    .card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      padding: 0.55rem 0.95rem;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-ghost {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background-color: var(--bg-hover); }
+    .btn-icon {
+      padding: 0.45rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    .dot-pulse { animation: pulseDot 1.2s infinite ease-in-out; }
+
+    /* Sidebar transitions */
+    #sidebar {
+      transition: width 0.2s ease, transform 0.2s ease;
+    }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text,
+    .sidebar-collapsed .sidebar-footer-text {
+      display: none;
+    }
+    .sidebar-collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    /* Shadowing active highlight */
+    .shadowing-active {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 1px var(--accent), 0 0 24px -6px var(--accent-soft);
+    }
+
+    /* Input base */
+    .input-app {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.875rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input-app:focus { border-color: var(--accent); }
+    .input-app::placeholder { color: var(--text-muted); opacity: 0.7; }
+  </style>
+</head>
+<body class="bg-app min-h-screen flex">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-card border-r border-app z-50 flex flex-col -translate-x-full lg:translate-x-0 shrink-0">
+    <!-- Brand -->
+    <div class="h-16 px-4 border-b border-app flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center text-white shrink-0 shadow-lg">
+          <i data-lucide="languages" class="w-5 h-5"></i>
+        </div>
+        <div class="brand-text min-w-0">
+          <div class="font-bold text-base leading-tight tracking-tight">LinguaLab</div>
+          <div class="text-[11px] text-muted truncate">Sem IPA • IA + Ciência</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex btn-icon" title="Recolher/Expandir menu">
+        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+      </button>
+      <button onclick="toggleMobileSidebar(false)" class="lg:hidden btn-icon" title="Fechar menu">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1" id="sidebar-nav">
+      <!-- Populated dynamically -->
+    </nav>
+
+    <!-- Bottom quick action -->
+    <div class="p-3 border-t border-app shrink-0">
+      <button onclick="openPhoneticGuideModal()" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-phonetic bg-accent-soft hover:opacity-90 transition">
+        <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i>
+        <span class="sidebar-footer-text truncate">Como ler a fonética (Sem IPA)</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-app/85 backdrop-blur-md border-b border-app px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden btn-icon" aria-label="Abrir menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-base sm:text-lg font-bold truncate">Início</h1>
+          <p id="header-subtitle" class="text-xs text-muted truncate hidden sm:block">Painel diário de 15 minutos</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Active Language Selector -->
+        <select id="header-lang-select" onchange="switchLanguage(this.value)" class="input-app !w-auto !py-1.5 !px-2.5 text-xs sm:text-sm font-medium cursor-pointer" title="Trocar idioma ativo">
+        </select>
+        <!-- Phonetic Guide shortcut -->
+        <button onclick="openPhoneticGuideModal()" class="hidden md:inline-flex btn btn-ghost !py-1.5 !px-3 text-xs text-phonetic" title="Como ler a fonética sem IPA">
+          <i data-lucide="ear" class="w-4 h-4"></i>
+          <span>Guia Fonético</span>
+        </button>
+        <!-- Streak Badge -->
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-accent-soft text-xs font-semibold" title="Sequência de dias estudados">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="header-streak">1 dia</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main id="main-content" class="flex-1 p-4 lg:p-6 max-w-6xl w-full mx-auto pb-28">
+      <!-- Views rendered here -->
+    </main>
+  </div>
+
+  <!-- Floating AI Bot Editor Button -->
+  <button id="ai-fab" onclick="toggleAiBot()" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-accent text-white font-semibold text-sm shadow-2xl hover:brightness-110 transition-all">
+    <i data-lucide="sparkles" class="w-4 h-4"></i>
+    <span>IA • Editar App</span>
+  </button>
+
+  <!-- Floating AI Bot Panel -->
+  <div id="ai-bot-panel" class="fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[380px] h-[540px] max-h-[calc(100vh-7rem)] card shadow-2xl flex flex-col hidden fade-in overflow-hidden">
+    <!-- Bot Header -->
+    <div class="px-4 py-3 border-b border-app flex items-center justify-between bg-app/60 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold leading-tight">Tutor &amp; Editor IA</div>
+          <div class="text-[11px] text-muted">Adiciona e altera o app em tempo real</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="clearBotChat()" class="btn-icon" title="Limpar conversa">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="toggleAiBot(false)" class="btn-icon" title="Fechar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Suggestions -->
+    <div class="px-3 py-2 border-b border-app flex gap-1.5 overflow-x-auto shrink-0">
+      <button onclick="sendBotPrompt('Adicionar 5 flashcards de restaurante em inglês com fonética PT-BR')" class="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-full border border-app hover:bg-hover text-muted hover:text-white transition">
+        +5 flashcards restaurante
+      </button>
+      <button onclick="sendBotPrompt('Criar uma lição A1 sobre academia e rotina com fonética PT-BR')" class="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-full border border-app hover:bg-hover text-muted hover:text-white transition">
+        +Lição academia A1
+      </button>
+      <button onclick="sendBotPrompt('Adicionar o idioma Francês com aceleradores específicos e flashcards iniciais')" class="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-full border border-app hover:bg-hover text-muted hover:text-white transition">
+        +Idioma Francês
+      </button>
+      <button onclick="sendBotPrompt('Adicionar dica de aceleração no Inglês sobre preposições in/on/at')" class="text-[11px] whitespace-nowrap px-2.5 py-1 rounded-full border border-app hover:bg-hover text-muted hover:text-white transition">
+        +Dica aceleração Inglês
+      </button>
+    </div>
+
+    <!-- Bot Messages -->
+    <div id="bot-messages" class="flex-1 overflow-y-auto p-3 space-y-3 text-sm">
+      <!-- Rendered dynamically -->
+    </div>
+
+    <!-- Bot Input -->
+    <form onsubmit="handleBotSubmit(event)" class="p-3 border-t border-app flex gap-2 shrink-0 bg-app/40">
+      <input id="bot-input" type="text" placeholder="Peça para adicionar algo ou tire dúvidas..." class="input-app !py-2 text-sm" autocomplete="off" />
+      <button type="submit" id="bot-send-btn" class="btn btn-primary !px-3 shrink-0" title="Enviar">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden fade-in shadow-2xl">
+      <div class="px-5 py-4 border-b border-app flex items-center justify-between shrink-0">
+        <h2 id="modal-title" class="text-base sm:text-lg font-bold">Modal</h2>
+        <button onclick="closeModal()" class="btn-icon" aria-label="Fechar modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed">
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, SCIENTIFIC METHODS & PHONETIC GUIDE (ZERO IPA)
+    // =========================================================================
+    const STORAGE_KEY = 'lingualab_state_v1';
+
+    const PHONETIC_GUIDE_HTML = `
+      <p class="text-muted">O <strong>LinguaLab</strong> proíbe o uso de símbolos do Alfabeto Fonético Internacional (IPA). Toda pronúncia é escrita com aproximações naturais do <strong>português do Brasil</strong>.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+        <div class="p-3 rounded-xl bg-app border border-app">
+          <div class="font-bold text-phonetic mb-1">MAIÚSCULAS = Sílaba tônica</div>
+          <p class="text-xs text-muted">Onde você coloca a força da voz.</p>
+          <p class="text-xs mt-1">Ex.: <strong class="text-white">today</strong> → <span class="text-phonetic">tchu-DÊI</span></p>
+        </div>
+        <div class="p-3 rounded-xl bg-app border border-app">
+          <div class="font-bold text-phonetic mb-1">TH = soprado suave</div>
+          <p class="text-xs text-muted">Ponta da língua entre os dentes, soprando ar (sem som de "t" ou "f").</p>
+          <p class="text-xs mt-1">Ex.: <strong class="text-white">think</strong> → <span class="text-phonetic">thínk</span></p>
+        </div>
+        <div class="p-3 rounded-xl bg-app border border-app">
+          <div class="font-bold text-phonetic mb-1">DH = vibrante suave</div>
+          <p class="text-xs text-muted">Mesma posição do TH, mas vibrando as cordas vocais (como um "d/z" suave).</p>
+          <p class="text-xs mt-1">Ex.: <strong class="text-white">this</strong> → <span class="text-phonetic">dhis</span></p>
+        </div>
+        <div class="p-3 rounded-xl bg-app border border-app">
+          <div class="font-bold text-phonetic mb-1">RR / H = sopro de garganta</div>
+          <p class="text-xs text-muted">Som do "r" de <em>rato</em> ou <em>carro</em> no português.</p>
+          <p class="text-xs mt-1">Ex.: <strong class="text-white">how</strong> → <span class="text-phonetic">rráu</span></p>
+        </div>
+        <div class="p-3 rounded-xl bg-app border border-app">
+          <div class="font-bold text-phonetic mb-1">Vogal dobrada = som longo</div>
+          <p class="text-xs text-muted">Quando aparece <strong>íi</strong> ou <strong>úu</strong>, estique o som um pouco mais.</p>
+          <p class="text-xs mt-1">Ex.: <strong class="text-white">sheep</strong> → <span class="text-phonetic">xíip</span> (vs <span class="text-phonetic">xíp</span>)</p>
+        </div>
+        <div class="p-3 rounded-xl bg-app border border-app">
+          <div class="font-bold text-phonetic mb-1">R americano (caipira)</div>
+          <p class="text-xs text-muted">Língua enrolada para trás sem encostar no céu da boca, como "po<strong>r</strong>ta" no interior.</p>
+          <p class="text-xs mt-1">Ex.: <strong class="text-white">water</strong> → <span class="text-phonetic">UÓ-rêr</span></p>
+        </div>
+      </div>
+    `;
+
+    const METHODS = [
+      {
+        id: 'fluent-forever',
+        title: 'Fluent Forever',
+        author: 'Gabriel Wyner (2014)',
+        icon: 'headphones',
+        color: '#6366F1',
+        summary: 'Ouvido e fonética primeiro, palavras nucleares por contexto e repetição espaçada personalizada.',
+        what: 'Método prático criado pelo cantor de ópera e poliglota Gabriel Wyner. Ele defende treinar o ouvido e a pronúncia antes de decorar regras gramaticais complexas, construindo flashcards pessoais com imagem/contexto e som.',
+        how: '1) Treine pares mínimos por 3 min/dia. 2) Revise flashcards em voz alta. 3) Aprenda primeiro as 625 palavras nucleares concretas e frases reais do dia a dia.',
+        mistakes: 'Tentar decorar listas enormes de tradução solta sem ouvir a pronúncia ou sem associar a uma frase real.',
+        applied: 'Estrutura a ordem da nossa sessão diária de 15 minutos, os pares mínimos sem IPA e os flashcards com áudio e contexto.'
+      },
+      {
+        id: 'four-strands',
+        title: 'Quatro Vertentes',
+        author: 'Paul Nation (2007)',
+        icon: 'pie-chart',
+        color: '#10B981',
+        summary: 'Equilíbrio de 25% Input, 25% Output, 25% Estudo Focado e 25% Fluência.',
+        what: 'O pesquisador Paul Nation demonstrou que um curso ideal de idiomas divide o tempo igualmente em 4 pilares para evitar que o aluno "entenda mas trave na hora de falar".',
+        how: 'Em 15 min: 4 min lendo/ouvindo (Input), 4 min falando/escrevendo (Output), 3-4 min estudando sons/chunks (Foco na Língua) e 3-4 min repetindo conteúdo fácil rápido (Fluência).',
+        mistakes: 'Passar 90% do tempo apenas em exercícios de tradução ou apenas assistindo vídeos passivamente.',
+        applied: 'Nosso painel inicial mostra o checklist dos 4 passos e barras de progresso das Quatro Vertentes.'
+      },
+      {
+        id: 'input-i1',
+        title: 'Input Compreensível (i+1)',
+        author: 'Stephen Krashen (1982)',
+        icon: 'book-open',
+        color: '#38BDF8',
+        summary: 'Aprender lendo e ouvindo mensagens um pouco acima do seu nível atual, sem estresse.',
+        what: 'A Hipótese do Input diz que adquirimos uma língua quando compreendemos mensagens reais com apenas uma pequena novidade (+1). A Hipótese do Filtro Afetivo mostra que ansiedade bloqueia o aprendizado.',
+        how: 'Leia e ouça lições do nível A1. Use o botão "Ocultar Tradução" só depois de tentar entender pelo contexto.',
+        mistakes: 'Tentar aprender com filmes nativos muito difíceis logo no primeiro mês (i+10 gera frustração).',
+        applied: 'As 4 lições iniciais de inglês são graduadas no nível A1, curtas, úteis e com suporte de tradução opcional.'
+      },
+      {
+        id: 'srs-sm2',
+        title: 'Repetição Espaçada (SM-2)',
+        author: 'Ebbinghaus (1885), Leitner (1972) & Woźniak (1987)',
+        icon: 'layers',
+        color: '#F59E0B',
+        summary: 'Revisar cada cartão exatamente antes de você esquecê-lo.',
+        what: 'Baseado na Curva do Esquecimento de Ebbinghaus e nas Caixas de Leitner, o algoritmo SM-2 (do SuperMemo) aumenta o intervalo das revisões conforme você acerta.',
+        how: 'Todos os dias, abra "Flashcards" e avalie honestamente: Errei, Difícil, Bom ou Fácil.',
+        mistakes: 'Clicar em "Fácil" quando teve dúvida ou acumular dezenas de novos cartões no mesmo dia.',
+        applied: 'A aba de Flashcards roda um algoritmo SM-2 real salvo no localStorage com cálculo de intervalo e fator de facilidade.'
+      },
+      {
+        id: 'active-recall',
+        title: 'Recuperação Ativa',
+        author: 'Roediger & Karpicke (2006)',
+        icon: 'brain',
+        color: '#EC4899',
+        summary: 'Testar a memória fortalece o aprendizado muito mais do que reler.',
+        what: 'O Efeito de Testagem comprova que o esforço mental de puxar uma informação da memória antes de ver a resposta cria conexões neurais mais duradouras.',
+        how: 'No flashcard ou na lição, tente dizer o significado e a pronúncia em voz alta ANTES de clicar em "Mostrar resposta".',
+        mistakes: 'Apenas reler anotações e achar que sabe porque parece familiar.',
+        applied: 'Os cartões escondem a tradução por padrão e o Quiz de Ouvido força você a identificar o som correto.'
+      },
+      {
+        id: 'lexical-approach',
+        title: 'Abordagem Lexical',
+        author: 'Michael Lewis (1993)',
+        icon: 'blocks',
+        color: '#8B5CF6',
+        summary: 'Aprender blocos prontos (chunks) em vez de palavras isoladas.',
+        what: 'Nativos não montam frases tijolo por tijolo; eles usam blocos prontos como "I would like..." ou "Could you help me?".',
+        how: 'Estude na aba "Chunks & Vocabulário" e adicione os blocos que você realmente usaria em uma conversa.',
+        mistakes: 'Traduzir palavra por palavra do português (ex.: falar "make a coffee" ou "have 25 years").',
+        applied: 'Temos uma aba dedicada a chunks por contexto com áudio e adição em 1 clique aos flashcards.'
+      },
+      {
+        id: 'shadowing',
+        title: 'Shadowing (Sombreamento)',
+        author: 'Alexander Arguelles',
+        icon: 'mic',
+        color: '#14B8A6',
+        summary: 'Ouvir e repetir imediatamente imitando ritmo, entonação e melodia.',
+        what: 'Técnica em que você fala junto ou logo após o áudio nativo, como uma sombra, treinando os músculos da boca e a prosódia.',
+        how: 'Na aba "Lições & Textos", ative o modo Shadowing. Ouça a frase e repita em voz alta durante a pausa.',
+        mistakes: 'Fazer apenas em silêncio na mente. O ganho real vem de mover a boca e ouvir a própria voz.',
+        applied: 'Modo Shadowing integrado em todas as lições com pausa configurável.'
+      },
+      {
+        id: 'output-432',
+        title: 'Output & Técnica 4/3/2',
+        author: 'Merrill Swain (1985) & Paul Nation',
+        icon: 'message-circle',
+        color: '#F97316',
+        summary: 'Falar revela lacunas reais e a repetição cronometrada destrava a fluência.',
+        what: 'A Hipótese do Output diz que só percebemos o que nos falta quando tentamos produzir uma frase. Na técnica 4/3/2, você fala sobre o mesmo tema por 4 min, depois 3, depois 2.',
+        how: 'Use a aba "Conversação" e escolha o cenário "Fluência 4/3/2" para praticar com o cronômetro.',
+        mistakes: 'Esperar ficar "pronto" para começar a falar. Errar faz parte do processo.',
+        applied: 'A aba Conversação oferece tutoria paciente, correção gentil e cronômetro 4/3/2 embutido.'
+      },
+      {
+        id: 'phonetics-no-ipa',
+        title: 'Fonética Sem IPA',
+        author: 'Wyner adaptado para PT-BR',
+        icon: 'ear',
+        color: '#06B6D4',
+        summary: 'Pronúncia intuitiva com sons do português do Brasil, zero símbolos estranhos.',
+        what: 'Para iniciantes, aprender símbolos como /θ/ ou /ə/ cria uma barreira extra desnecessária. Aproximações claras em PT-BR com sílaba tônica em MAIÚSCULAS aceleram a leitura em voz alta.',
+        how: 'Sempre leia a linha azul/ciano logo abaixo da frase e confirme com o botão de áudio 0.7x.',
+        mistakes: 'Ignorar a pronúncia escrita e ler inglês com som de letras do português.',
+        applied: '100% do conteúdo do LinguaLab (incluindo respostas da IA) exibe transcrição PT-BR sem IPA.'
+      }
+    ];
+
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Início', icon: 'home', subtitle: 'Painel & Sessão diária de 15 min', methodId: 'four-strands' },
+      { id: 'lessons', label: 'Lições & Textos', icon: 'book-open', subtitle: 'Input i+1 & Modo Shadowing', methodId: 'input-i1' },
+      { id: 'flashcards', label: 'Flashcards', icon: 'layers', subtitle: 'Repetição Espaçada (SM-2)', methodId: 'srs-sm2', badge: true },
+      { id: 'phonetics', label: 'Fonética & Sons', icon: 'ear', subtitle: 'Pares mínimos e sons sem IPA', methodId: 'phonetics-no-ipa' },
+      { id: 'chunks', label: 'Chunks & Vocabulário', icon: 'blocks', subtitle: 'Abordagem Lexical & blocos prontos', methodId: 'lexical-approach' },
+      { id: 'conversation', label: 'Conversação', icon: 'message-circle', subtitle: 'Prática real com Tutor IA', methodId: 'output-432' },
+      { id: 'methods', label: 'Métodos & Ciência', icon: 'flask-conical', subtitle: 'A base científica clicável', methodId: null },
+      { id: 'languages', label: 'Idiomas', icon: 'globe', subtitle: 'Aceleradores & Novos idiomas', methodId: null },
+      { id: 'settings', label: 'GitHub & Config', icon: 'settings', subtitle: 'Temas, Backup & GitHub Pages', methodId: null }
+    ];
+
+    // =========================================================================
+    // 2. PRELOADED LANGUAGES (ENGLISH A1 FULL + FRENCH 1-CLICK PRESET)
+    // =========================================================================
+    const FRENCH_PRESET = {
+      id: 'fr',
+      name: 'Francês',
+      nativeName: 'Français',
+      speechLang: 'fr-FR',
+      flag: '🇫🇷',
+      level: 'A1',
+      accelerators: [
+        {
+          id: 'fr-acc-1',
+          title: 'Cognatos PT–FR (você já sabe centenas!)',
+          summary: 'Palavras terminadas em -tion, -té, -ment são quase iguais ao português.',
+          examples: [
+            { target: 'information', phonetic: 'ãn-for-ma-SIÕ', pt: 'informação' },
+            { target: 'liberté', phonetic: 'li-bér-TÊ', pt: 'liberdade' },
+            { target: 'moment', phonetic: 'mô-MÃ', pt: 'momento' }
+          ]
+        },
+        {
+          id: 'fr-acc-2',
+          title: 'Falsos Cognatos perigosos',
+          summary: 'Cuidado com palavras parecidas que mudam o sentido.',
+          examples: [
+            { target: 'attendre', phonetic: 'a-TÃ-drê', pt: 'esperar (não atender)' },
+            { target: 'blesser', phonetic: 'blé-SÊ', pt: 'machucar (não abençoar)' },
+            { target: 'demander', phonetic: 'dê-mã-DÊ', pt: 'pedir / perguntar' }
+          ]
+        },
+        {
+          id: 'fr-acc-3',
+          title: 'Regra CaReFuL (letras finais mudas)',
+          summary: 'No geral, consoantes finais NÃO são pronunciadas, exceto C, R, F e L (lembre de CaReFuL).',
+          examples: [
+            { target: 'petit', phonetic: 'pê-TÍ', pt: 'pequeno (T final mudo)' },
+            { target: 'avec', phonetic: 'a-VÉK', pt: 'com (C final soa)' },
+            { target: 'chef', phonetic: 'XÉF', pt: 'chefe (F final soa)' }
+          ]
+        },
+        {
+          id: 'fr-acc-4',
+          title: 'Liaison (ligação sonora)',
+          summary: 'Consoantes mudas ganham vida quando a próxima palavra começa com vogal.',
+          examples: [
+            { target: 'les amis', phonetic: 'lê-za-MÍ', pt: 'os amigos (S vira Z)' },
+            { target: 'vous avez', phonetic: 'vu-za-VÊ', pt: 'vocês têm' }
+          ]
+        },
+        {
+          id: 'fr-acc-5',
+          title: 'Sons nasais e R francês (Sem IPA)',
+          summary: 'O R francês é feito no fundo da garganta (como um "rr" arranhado de carro). As vogais an/on/in são nasais.',
+          examples: [
+            { target: 'bonjour', phonetic: 'bõ-JÚRR', pt: 'bom dia / olá' },
+            { target: 'merci', phonetic: 'mér-SÍ', pt: 'obrigado(a)' }
+          ]
+        },
+        {
+          id: 'fr-acc-6',
+          title: '4 verbos de sobrevivência',
+          summary: 'Être (ser/estar), Avoir (ter), Aller (ir), Faire (fazer) resolvem metade das frases A1.',
+          examples: [
+            { target: 'Je suis', phonetic: 'jê SUÍ', pt: 'Eu sou / estou' },
+            { target: "J'ai", phonetic: 'JÊ', pt: 'Eu tenho' },
+            { target: 'Je vais', phonetic: 'jê VÊ', pt: 'Eu vou' },
+            { target: 'Je fais', phonetic: 'jê FÊ', pt: 'Eu faço' }
+          ]
+        }
+      ],
+      lessons: [
+        {
+          id: 'fr-l1',
+          title: 'Cumprimentos e Apresentação',
+          level: 'A1',
+          description: 'Primeiros contatos naturais em francês.',
+          completed: false,
+          sentences: [
+            { text: 'Bonjour, comment allez-vous?', phonetic: 'bõ-JÚRR, cô-MÃ ta-lê-VÚ?', translation: 'Olá, como vai você?' },
+            { text: 'Je vais très bien, merci.', phonetic: 'jê VÊ tré BIÃ, mér-SÍ.', translation: 'Eu vou muito bem, obrigado(a).' },
+            { text: 'Je m’appelle Lucas.', phonetic: 'jê ma-PÉL Lu-KÁ.', translation: 'Eu me chamo Lucas.' },
+            { text: 'Je suis brésilien et j’apprends le français.', phonetic: 'jê suí brê-zi-LIÃ ê ja-PRÃ lê frã-SÊ.', translation: 'Eu sou brasileiro e estou aprendendo francês.' }
+          ]
+        }
+      ],
+      flashcards: [
+        { id: 'fr-f1', front: 'Bonjour', phonetic: 'bõ-JÚRR', back: 'Bom dia / Olá', example: 'Bonjour, madame!', examplePhonetic: 'bõ-JÚRR, ma-DÁM!', exampleTranslation: 'Bom dia, senhora!', category: 'Cumprimentos', tip: '👋', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f2', front: 'Merci beaucoup', phonetic: 'mér-SÍ bô-KÚ', back: 'Muito obrigado(a)', example: 'Merci beaucoup pour votre aide.', examplePhonetic: 'mér-SÍ bô-KÚ pur VÓ-trê ÉD.', exampleTranslation: 'Muito obrigado pela sua ajuda.', category: 'Cortesia', tip: '🙏', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f3', front: "S'il vous plaît", phonetic: 'sil vu PLÊ', back: 'Por favor (educado)', example: 'Un café, s’il vous plaît.', examplePhonetic: 'ã ka-FÊ, sil vu PLÊ.', exampleTranslation: 'Um café, por favor.', category: 'Cortesia', tip: '☕', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f4', front: 'Excusez-moi', phonetic: 'éks-ku-zê-MUÁ', back: 'Com licença / Desculpe', example: 'Excusez-moi, où est le métro?', examplePhonetic: 'éks-ku-zê-MUÁ, u é lê mê-TRÔ?', exampleTranslation: 'Com licença, onde fica o metrô?', category: 'Sobrevivência', tip: '🙋', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f5', front: 'Je voudrais...', phonetic: 'jê vu-DRÊ...', back: 'Eu gostaria de...', example: "Je voudrais de l'eau.", examplePhonetic: 'jê vu-DRÊ dê LÔ.', exampleTranslation: 'Eu gostaria de água.', category: 'Pedidos', tip: '💧', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f6', front: 'Oui / Non', phonetic: 'UÍ / NÕ', back: 'Sim / Não', example: 'Oui, c’est bon!', examplePhonetic: 'UÍ, sé BÕ!', exampleTranslation: 'Sim, está bom!', category: 'Básico', tip: '👍', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f7', front: 'Au revoir', phonetic: 'ô rê-VUÁRR', back: 'Adeus / Tchau', example: 'Au revoir, à demain!', examplePhonetic: 'ô rê-VUÁRR, a dê-MÃ!', exampleTranslation: 'Tchau, até amanhã!', category: 'Cumprimentos', tip: '👋', interval: 0, ease: 2.5, reps: 0, due: 0 },
+        { id: 'fr-f8', front: 'Parlez-vous anglais?', phonetic: 'par-lê-VÚ ã-GLÊ?', back: 'Você fala inglês?', example: 'Désolé, je ne comprends pas.', examplePhonetic: 'dê-zô-LÊ, jê nê kõ-PRÃ pá.', exampleTranslation: 'Desculpe, eu não entendo.', category: 'Sobrevivência', tip: '🗣️', interval: 0, ease: 2.5, reps: 0, due: 0 }
+      ],
+      chunks: [
+        { id: 'fr-c1', category: 'Sobrevivência', text: 'Je ne comprends pas.', phonetic: 'jê nê kõ-PRÃ pá.', translation: 'Eu não entendo.' },
+        { id: 'fr-c2', category: 'Sobrevivência', text: 'Pouvez-vous répéter?', phonetic: 'pu-vê-VÚ rê-pê-TÊ?', translation: 'Você pode repetir?' },
+        { id: 'fr-c3', category: 'Pedidos', text: "L'addition, s'il vous plaît.", phonetic: 'la-di-SIÕ, sil vu PLÊ.', translation: 'A conta, por favor.' },
+        { id: 'fr-c4', category: 'Cumprimentos', text: 'Enchanté!', phonetic: 'ã-xã-TÊ!', translation: 'Muito prazer!' },
+        { id: 'fr-c5', category: 'Conectores', text: "C'est pour ça que...", phonetic: 'sé pur SÁ kê...', translation: 'É por isso que...' },
+        { id: 'fr-c6', category: 'Opiniões', text: 'Je pense que...', phonetic: 'jê PÃS kê...', translation: 'Eu acho que...' }
+      ]
+    };
+
+    function getDefaultState() {
+      return {
+        theme: 'obsidian',
+        activeView: 'home',
+        activeLanguageId: 'en',
+        sidebarCollapsed: false,
+        streak: 1,
+        lastStudyDate: new Date().toISOString().slice(0, 10),
+        dailyChecklist: { phonetics: false, flashcards: false, input: false, output: false },
+        strands: { input: 20, output: 15, study: 25, fluency: 10 },
+        geminiApiKey: '',
+        botHistory: [
+          {
+            role: 'assistant',
+            text: 'Olá! Eu sou o **Tutor & Editor IA** do LinguaLab. Posso tirar dúvidas com fonética PT-BR (sem IPA) e também **editar o app em tempo real** para você — como adicionar flashcards, criar lições, adicionar o idioma Francês ou trocar o tema.\n\nO que vamos fazer agora?',
+            actions: []
+          }
+        ],
+        convHistory: [
+          {
+            role: 'assistant',
+            target: 'Hi! Welcome to your English practice. How are you doing today?',
+            phonetic: 'rrái! UÉL-câm tchu iór ÍN-glix PRÉK-tis. rráu ár iú DÚ-in tchu-DÊI?',
+            translation: 'Oi! Bem-vindo(a) à sua prática de inglês. Como você está hoje?',
+            tip: ''
+          }
+        ],
+        convScenario: 'Conversa Livre',
+        languages: {
+          en: {
+            id: 'en',
+            name: 'Inglês',
+            nativeName: 'English',
+            speechLang: 'en-US',
+            flag: '🇺🇸',
+            level: 'A1',
+            accelerators: [
+              {
+                id: 'en-acc-1',
+                title: 'Cognatos transparentes (atalho de vocabulário)',
+                summary: 'Centenas de palavras em inglês seguem sufixos quase iguais ao português.',
+                examples: [
+                  { target: 'information (-tion → -ção)', phonetic: 'in-fêr-MÊI-xân', pt: 'informação' },
+                  { target: 'city / university (-ty → -dade)', phonetic: 'SÍ-ti / iu-ni-VÊR-sâ-ti', pt: 'cidade / universidade' },
+                  { target: 'moment (-ment → -mento)', phonetic: 'MÔU-mânt', pt: 'momento' }
+                ]
+              },
+              {
+                id: 'en-acc-2',
+                title: 'Falsos Cognatos perigosos',
+                summary: 'Palavras que parecem português, mas têm outro significado.',
+                examples: [
+                  { target: 'actually', phonetic: 'ÉK-tchu-â-li', pt: 'na verdade (não atualmente)' },
+                  { target: 'pretend', phonetic: 'pri-TÊND', pt: 'fingir (não pretender)' },
+                  { target: 'push', phonetic: 'púx', pt: 'empurrar (não puxar!)' },
+                  { target: 'parents', phonetic: 'PÉ-rânts', pt: 'pais (mãe e pai)' },
+                  { target: 'library', phonetic: 'LÁI-bré-ri', pt: 'biblioteca (não livraria)' }
+                ]
+              },
+              {
+                id: 'en-acc-3',
+                title: 'Reduções da fala real',
+                summary: 'Nativos juntam palavras o tempo todo. Ouvir isso destrava sua compreensão.',
+                examples: [
+                  { target: 'gonna (going to)', phonetic: 'GÂ-nâ', pt: 'vou / vai (futuro)' },
+                  { target: 'wanna (want to)', phonetic: 'UÓ-nâ', pt: 'quero / quer' },
+                  { target: 'kinda (kind of)', phonetic: 'KÁIN-dâ', pt: 'meio que / tipo' },
+                  { target: 'gotta (have got to)', phonetic: 'GÓ-râ', pt: 'tenho que' }
+                ]
+              },
+              {
+                id: 'en-acc-4',
+                title: 'Verbos Frasais essenciais',
+                summary: 'Combinações curtas muito mais comuns na fala do que verbos formais.',
+                examples: [
+                  { target: 'get up', phonetic: 'guét ÂP', pt: 'levantar-se' },
+                  { target: 'give up', phonetic: 'guív ÂP', pt: 'desistir' },
+                  { target: 'figure out', phonetic: 'FÍ-guiêr ÁUT', pt: 'descobrir / resolver' },
+                  { target: 'look for', phonetic: 'lúk FÓR', pt: 'procurar' }
+                ]
+              },
+              {
+                id: 'en-acc-5',
+                title: 'Regra do -ED final em 3 sons (Sem IPA)',
+                summary: 'Não pronuncie "-éde"! O -ED tem 3 sons dependendo da última letra do verbo:',
+                examples: [
+                  { target: 'worked (som de T)', phonetic: 'uêrkt', pt: 'trabalhou' },
+                  { target: 'played (som de D)', phonetic: 'plêid', pt: 'jogou / tocou' },
+                  { target: 'wanted (som de ID)', phonetic: 'UÓN-tid', pt: 'quis (após T ou D)' }
+                ]
+              }
+            ],
+            lessons: [
+              {
+                id: 'en-l1',
+                title: 'Apresentação e Rotina',
+                level: 'A1',
+                description: 'Como se apresentar e falar sobre o seu dia de forma natural.',
+                completed: false,
+                sentences: [
+                  { text: 'Hi, my name is Lucas and I live in Brazil.', phonetic: 'rrái, mái nêim iz LÚ-kâs énd ái lív in brâ-ZÍL.', translation: 'Oi, meu nome é Lucas e eu moro no Brasil.' },
+                  { text: 'I wake up early every day to study English.', phonetic: 'ái uêik ÂP ÊR-li É-vri dêi tchu STÂ-di ÍN-glix.', translation: 'Eu acordo cedo todos os dias para estudar inglês.' },
+                  { text: 'First, I drink a cup of coffee and check my phone.', phonetic: 'fêrst, ái drínk â câp óv CÓ-fi énd tchék mái fôun.', translation: 'Primeiro, eu tomo uma xícara de café e olho meu celular.' },
+                  { text: 'I study for fifteen minutes every morning.', phonetic: 'ái STÂ-di fór fif-TÍN MÍ-nâts É-vri MÓR-nin.', translation: 'Eu estudo por quinze minutos todas as manhãs.' },
+                  { text: 'Step by step, I am getting better.', phonetic: 'stép bái stép, ái ém GUÉ-rin BÉ-rêr.', translation: 'Passo a passo, estou ficando melhor.' }
+                ]
+              },
+              {
+                id: 'en-l2',
+                title: 'Pedindo Café e Comida',
+                level: 'A1',
+                description: 'Frases educadas e diretas para usar em cafeterias e restaurantes.',
+                completed: false,
+                sentences: [
+                  { text: 'Excuse me, could I see the menu, please?', phonetic: 'eks-KIÚZ mí, kúd ái síi dhâ MÊ-niu, plíz?', translation: 'Com licença, eu poderia ver o cardápio, por favor?' },
+                  { text: 'I would like a cup of coffee, please.', phonetic: 'ái uúd láik â câp óv CÓ-fi, plíz.', translation: 'Eu gostaria de uma xícara de café, por favor.' },
+                  { text: 'Do you want milk or sugar with that?', phonetic: 'dú iú uónt mílk ór XÚ-gêr uídh dhét?', translation: 'Você quer leite ou açúcar com isso?' },
+                  { text: 'Just black, thank you very much.', phonetic: 'djâst blék, thénk iú VÉ-ri mâtch.', translation: 'Apenas preto, muito obrigado.' },
+                  { text: 'How much is it? Can I pay by card?', phonetic: 'rráu mâtch iz it? kén ái pêi bái kárd?', translation: 'Quanto custa? Posso pagar com cartão?' }
+                ]
+              },
+              {
+                id: 'en-l3',
+                title: 'Perguntando Direções e Transporte',
+                level: 'A1',
+                description: 'Como se localizar na cidade e pedir ajuda com confiança.',
+                completed: false,
+                sentences: [
+                  { text: 'Excuse me, where is the nearest subway station?', phonetic: 'eks-KIÚZ mí, uér iz dhâ NÍ-rêst SÂB-uêi STÊI-xân?', translation: 'Com licença, onde fica a estação de metrô mais próxima?' },
+                  { text: 'Go straight ahead for two blocks.', phonetic: 'gôu strêit â-RRÉD fór tú blóks.', translation: 'Siga reto por dois quarteirões.' },
+                  { text: 'Then turn left at the traffic light.', phonetic: 'dhén têrn léft ét dhâ TRÉ-fik láit.', translation: 'Depois vire à esquerda no semáforo.' },
+                  { text: 'Is it far from here?', phonetic: 'iz it fár frôm rrír?', translation: 'Fica longe daqui?' },
+                  { text: 'No, it takes about five minutes on foot.', phonetic: 'nôu, it têiks â-BÁUT fáiv MÍ-nâts ón fút.', translation: 'Não, leva cerca de cinco minutos a pé.' }
+                ]
+              },
+              {
+                id: 'en-l4',
+                title: 'Planos de Estudo e Futuro Simples',
+                level: 'A1',
+                description: 'Falando sobre seus próximos passos usando "going to" e "want to".',
+                completed: false,
+                sentences: [
+                  { text: 'Next month, I am going to speak more English.', phonetic: 'nékst mânth, ái ém GÔU-in tchu spíik mór ÍN-glix.', translation: 'Mês que vem, eu vou falar mais inglês.' },
+                  { text: 'I want to travel and meet new people.', phonetic: 'ái uónt tchu TRÉ-vâl énd míit niú PÍ-pâl.', translation: 'Eu quero viajar e conhecer novas pessoas.' },
+                  { text: 'I am gonna practice listening every single day.', phonetic: 'ái ém GÂ-nâ PRÉK-tis LÍ-sâ-nin É-vri SÍN-gâl dêi.', translation: 'Eu vou praticar escuta todo santo dia.' },
+                  { text: 'Even when it is hard, I will not give up.', phonetic: 'Í-vân uén it iz rrárd, ái uíl nót guív ÂP.', translation: 'Mesmo quando for difícil, eu não vou desistir.' }
+                ]
+              }
+            ],
+            flashcards: [
+              { id: 'en-f1', front: 'How are you doing today?', phonetic: 'rráu ár iú DÚ-in tchu-DÊI?', back: 'Como você está hoje?', example: 'Hi Sarah, how are you doing today?', examplePhonetic: 'rrái SÉ-râ, rráu ár iú DÚ-in tchu-DÊI?', exampleTranslation: 'Oi Sarah, como você está hoje?', category: 'Cumprimentos', tip: '👋', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f2', front: 'Water', phonetic: 'UÓ-rêr', back: 'Água', example: 'Can I have some water, please?', examplePhonetic: 'kén ái rrév sâm UÓ-rêr, plíz?', exampleTranslation: 'Pode me dar um pouco de água, por favor?', category: 'Núcleo Wyner', tip: '💧', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f3', front: 'Think about this.', phonetic: 'thínk â-BÁUT dhis.', back: 'Pense sobre isso.', example: 'Take your time and think about this.', examplePhonetic: 'têik iór táim énd thínk â-BÁUT dhis.', exampleTranslation: 'Leve o seu tempo e pense sobre isso.', category: 'Chunks', tip: '🤔', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f4', front: 'I would like...', phonetic: 'ái uúd láik...', back: 'Eu gostaria de...', example: 'I would like a cup of coffee.', examplePhonetic: 'ái uúd láik â câp óv CÓ-fi.', exampleTranslation: 'Eu gostaria de uma xícara de café.', category: 'Pedidos', tip: '☕', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f5', front: 'Could you repeat that?', phonetic: 'kúd iú ri-PÍIT dhét?', back: 'Você poderia repetir isso?', example: 'Sorry, could you repeat that slowly?', examplePhonetic: 'SÓ-ri, kúd iú ri-PÍIT dhét SLÔU-li?', exampleTranslation: 'Desculpe, poderia repetir isso devagar?', category: 'Sobrevivência', tip: '🔁', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f6', front: 'Time', phonetic: 'táim', back: 'Tempo / Hora', example: 'What time is it now?', examplePhonetic: 'uót táim iz it náu?', exampleTranslation: 'Que horas são agora?', category: 'Núcleo Wyner', tip: '⏰', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f7', front: 'House / Home', phonetic: 'rráus / rrôum', back: 'Casa / Lar', example: 'I am going home now.', examplePhonetic: 'ái ém GÔU-in rrôum náu.', exampleTranslation: 'Estou indo para casa agora.', category: 'Núcleo Wyner', tip: '🏠', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f8', front: 'To work', phonetic: 'tchu uêrk', back: 'Trabalhar', example: 'I work from home.', examplePhonetic: 'ái uêrk frôm rrôum.', exampleTranslation: 'Eu trabalho de casa.', category: 'Verbos', tip: '💼', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f9', front: 'To learn', phonetic: 'tchu lêrn', back: 'Aprender', example: 'I want to learn English fast.', examplePhonetic: 'ái uónt tchu lêrn ÍN-glix fést.', exampleTranslation: 'Eu quero aprender inglês rápido.', category: 'Verbos', tip: '📚', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f10', front: 'Thank you so much!', phonetic: 'thénk iú sôu mâtch!', back: 'Muito obrigado(a)!', example: 'Thank you so much for your help.', examplePhonetic: 'thénk iú sôu mâtch fór iór rrélp.', exampleTranslation: 'Muito obrigado pela sua ajuda.', category: 'Cortesia', tip: '🙏', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f11', front: 'I don’t understand.', phonetic: 'ái dôunt ân-dêr-STÉND.', back: 'Eu não entendo.', example: 'Sorry, I don’t understand this word.', examplePhonetic: 'SÓ-ri, ái dôunt ân-dêr-STÉND dhis uêrd.', exampleTranslation: 'Desculpe, eu não entendo esta palavra.', category: 'Sobrevivência', tip: '❓', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f12', front: 'How much is it?', phonetic: 'rráu mâtch iz it?', back: 'Quanto custa isso?', example: 'How much is it for two tickets?', examplePhonetic: 'rráu mâtch iz it fór tú TÍ-kêts?', exampleTranslation: 'Quanto custa para dois ingressos?', category: 'Compras', tip: '💳', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f13', front: 'Friend', phonetic: 'frénd', back: 'Amigo(a)', example: 'She is my best friend.', examplePhonetic: 'xíi iz mái bést frénd.', exampleTranslation: 'Ela é minha melhor amiga.', category: 'Núcleo Wyner', tip: '🤝', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f14', front: 'Money', phonetic: 'MÂ-ni', back: 'Dinheiro', example: 'I need to save money.', examplePhonetic: 'ái níid tchu sêiv MÂ-ni.', exampleTranslation: 'Eu preciso economizar dinheiro.', category: 'Núcleo Wyner', tip: '💰', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f15', front: 'By the way...', phonetic: 'bái dhâ uêi...', back: 'A propósito...', example: 'By the way, where do you live?', examplePhonetic: 'bái dhâ uêi, uér dú iú lív?', exampleTranslation: 'A propósito, onde você mora?', category: 'Conectores', tip: '💡', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f16', front: 'No problem!', phonetic: 'nôu PRÓ-blêm!', back: 'Sem problemas!', example: 'No problem, see you tomorrow.', examplePhonetic: 'nôu PRÓ-blêm, síi iú tchu-MÓ-rôu.', exampleTranslation: 'Sem problemas, te vejo amanhã.', category: 'Cortesia', tip: '👌', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f17', front: 'Where is...?', phonetic: 'uér iz...?', back: 'Onde fica...?', example: 'Where is the bathroom, please?', examplePhonetic: 'uér iz dhâ BÉTH-rúum, plíz?', exampleTranslation: 'Onde fica o banheiro, por favor?', category: 'Sobrevivência', tip: '📍', interval: 0, ease: 2.5, reps: 0, due: 0 },
+              { id: 'en-f18', front: 'Actually', phonetic: 'ÉK-tchu-â-li', back: 'Na verdade', example: 'Actually, I like tea better.', examplePhonetic: 'ÉK-tchu-â-li, ái láik tíi BÉ-rêr.', exampleTranslation: 'Na verdade, eu prefiro chá.', category: 'Falsos Cognatos', tip: '⚠️', interval: 0, ease: 2.5, reps: 0, due: 0 }
+            ],
+            chunks: [
+              { id: 'en-c1', category: 'Cumprimentos', text: 'Nice to meet you!', phonetic: 'náis tchu míit iú!', translation: 'Prazer em conhecer você!' },
+              { id: 'en-c2', category: 'Cumprimentos', text: 'How’s it going?', phonetic: 'rráuz it GÔU-in?', translation: 'Como vão as coisas?' },
+              { id: 'en-c3', category: 'Cumprimentos', text: 'Long time no see!', phonetic: 'lóng táim nôu síi!', translation: 'Quanto tempo!' },
+              { id: 'en-c4', category: 'Sobrevivência/Ajuda', text: 'Could you speak a little slower?', phonetic: 'kúd iú spíik â LÍ-tâl SLÔU-êr?', translation: 'Poderia falar um pouco mais devagar?' },
+              { id: 'en-c5', category: 'Sobrevivência/Ajuda', text: 'How do you say ... in English?', phonetic: 'rráu dú iú sêi ... in ÍN-glix?', translation: 'Como se diz ... em inglês?' },
+              { id: 'en-c6', category: 'Sobrevivência/Ajuda', text: 'I need a little help.', phonetic: 'ái níid â LÍ-tâl rrélp.', translation: 'Eu preciso de um pouco de ajuda.' },
+              { id: 'en-c7', category: 'Conectores', text: 'In my opinion...', phonetic: 'in mái â-PÍ-niân...', translation: 'Na minha opinião...' },
+              { id: 'en-c8', category: 'Conectores', text: 'For example...', phonetic: 'fór eg-ZÉM-pâl...', translation: 'Por exemplo...' },
+              { id: 'en-c9', category: 'Conectores', text: 'At the same time...', phonetic: 'ét dhâ sêim táim...', translation: 'Ao mesmo tempo...' },
+              { id: 'en-c10', category: 'Pedidos Educados', text: 'Could I have the bill, please?', phonetic: 'kúd ái rrév dhâ bíl, plíz?', translation: 'Poderia me trazer a conta, por favor?' },
+              { id: 'en-c11', category: 'Pedidos Educados', text: 'Excuse me, may I ask something?', phonetic: 'eks-KIÚZ mí, mêi ái ésk SÂM-thin?', translation: 'Com licença, posso perguntar uma coisa?' },
+              { id: 'en-c12', category: 'Pedidos Educados', text: 'Let me check.', phonetic: 'lét mí tchék.', translation: 'Deixa eu verificar.' },
+              { id: 'en-c13', category: 'Opiniões', text: 'I think that’s a great idea.', phonetic: 'ái thínk dhéts â grêit ai-DÍ-â.', translation: 'Eu acho que é uma ótima ideia.' },
+              { id: 'en-c14', category: 'Opiniões', text: 'It depends on...', phonetic: 'it di-PÊNDZ ón...', translation: 'Depende de...' },
+              { id: 'en-c15', category: 'Opiniões', text: 'That makes sense!', phonetic: 'dhét mêiks sêns!', translation: 'Isso faz sentido!' }
+            ]
+          }
+        }
+      };
+    }
+
+    // Minimal pairs for Phonetics & Sounds (zero IPA!)
+    const MINIMAL_PAIRS = [
+      {
+        a: { word: 'ship', phonetic: 'xíp', pt: 'navio' },
+        b: { word: 'sheep', phonetic: 'xíip', pt: 'ovelha' },
+        tip: 'Em "ship" o som é curtinho e relaxado. Em "sheep" sorria de leve e estique o "íi".'
+      },
+      {
+        a: { word: 'live', phonetic: 'lív', pt: 'morar / viver' },
+        b: { word: 'leave', phonetic: 'líiv', pt: 'sair / ir embora' },
+        tip: '"live" é rápido e seco. "leave" tem o som de "íi" mais longo e firme.'
+      },
+      {
+        a: { word: 'bat', phonetic: 'bét (boca bem aberta)', pt: 'morcego / taco' },
+        b: { word: 'bet', phonetic: 'bét (boca média)', pt: 'apostar' },
+        tip: 'Em "bat", abra mais a boca como se fosse falar "a" mas solte um "é". Em "bet", a boca fica relaxada.'
+      },
+      {
+        a: { word: 'think', phonetic: 'thínk', pt: 'pensar' },
+        b: { word: 'sink', phonetic: 'sínk', pt: 'afundar / pia' },
+        tip: 'Para "think", coloque a ponta da língua entre os dentes e sopre ar. Para "sink", língua para dentro como um "s" normal.'
+      },
+      {
+        a: { word: 'pull', phonetic: 'púl', pt: 'puxar' },
+        b: { word: 'pool', phonetic: 'púul', pt: 'piscina' },
+        tip: 'Em "pull", o "u" é curtinho e relaxado. Em "pool", faça bico e estique o "úu".'
+      }
+    ];
+
+    const PROBLEM_SOUNDS = [
+      { sound: 'TH soprado', example: 'think / thank', phonetic: 'thínk / thénk', how: 'Ponta da língua levemente entre os dentes superiores e inferiores, soprando ar sem vibrar a garganta.' },
+      { sound: 'TH vibrante (DH)', example: 'this / that / mother', phonetic: 'dhis / dhét / MÂ-dhêr', how: 'Mesma posição do TH, mas vibrando as cordas vocais (como um zumbido suave).' },
+      { sound: 'R americano', example: 'red / water / car', phonetic: 'réd / UÓ-rêr / kár', how: 'Enrole a língua para trás sem encostar no céu da boca, igual ao "r" caipira de "porta".' },
+      { sound: 'L final escuro', example: 'feel / people / milk', phonetic: 'fíil / PÍ-pâl / mílk', how: 'Não transforme o L em "u" de brasileiro. Encoste a ponta da língua atrás dos dentes de cima.' },
+      { sound: 'Terminação -ED', example: 'worked / played / wanted', phonetic: 'uêrkt / plêid / UÓN-tid', how: '3 sons: T (após p, k, f, s, x), D (sons vibrantes) e ID (somente após T ou D).' }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & PERSISTENCE
+    // =========================================================================
+    let state = loadState();
+    let currentLessonId = null;
+    let showTranslations = true;
+    let shadowingRunning = false;
+    let shadowingPauseSec = 2.5;
+    let shadowingIdx = -1;
+
+    // Flashcard session state
+    let fcTab = 'study'; // 'study' | 'all'
+    let fcFlipped = false;
+    let fcSearch = '';
+    let fcCategory = 'Todas';
+
+    // Chunk filter state
+    let chunkSearch = '';
+    let chunkCategory = 'Todas';
+
+    // Timer 15 min state
+    let timerSeconds = 15 * 60;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    // Fluency 4/3/2 timer
+    let f432Seconds = 0;
+    let f432Interval = null;
+    let f432Phase = '';
+
+    // Minimal pairs quiz
+    let quizTarget = null;
+    let quizFeedback = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return { ...def, ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Erro ao salvar estado:', e);
+      }
+    }
+
+    function getActiveLang() {
+      return state.languages[state.activeLanguageId] || Object.values(state.languages)[0];
+    }
+
+    function updateStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastStudyDate !== today) {
+        const last = new Date(state.lastStudyDate);
+        const diff = Math.round((new Date(today) - last) / 86400000);
+        state.streak = diff === 1 ? (state.streak || 1) + 1 : 1;
+        state.lastStudyDate = today;
+        state.dailyChecklist = { phonetics: false, flashcards: false, input: false, output: false };
+        saveState();
+      }
+    }
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS & RECOGNITION
+    // =========================================================================
+    function speakText(text, rate = 1.0, langCode = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Seu navegador não suporta leitura em voz alta.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = langCode || getActiveLang().speechLang || 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakLessonAll(lessonId, rate = 1.0) {
+      const lang = getActiveLang();
+      const lesson = lang.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      const fullText = lesson.sentences.map(s => s.text).join(' ');
+      speakText(fullText, rate, lang.speechLang);
+    }
+
+    function toggleShadowing(lessonId) {
+      if (shadowingRunning) {
+        shadowingRunning = false;
+        shadowingIdx = -1;
+        window.speechSynthesis.cancel();
+        renderView();
+        return;
+      }
+      const lang = getActiveLang();
+      const lesson = lang.lessons.find(l => l.id === lessonId);
+      if (!lesson || !lesson.sentences.length) return;
+      shadowingRunning = true;
+      shadowingIdx = 0;
+      runShadowingStep(lesson, lang.speechLang);
+    }
+
+    function runShadowingStep(lesson, speechLang) {
+      if (!shadowingRunning || shadowingIdx >= lesson.sentences.length) {
+        shadowingRunning = false;
+        shadowingIdx = -1;
+        showToast('Sessão de Shadowing concluída! 🎉', 'success');
+        renderView();
+        return;
+      }
+      renderView();
+      const sent = lesson.sentences[shadowingIdx];
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(sent.text);
+      utter.lang = speechLang;
+      utter.rate = 0.92;
+      utter.onend = () => {
+        if (!shadowingRunning) return;
+        setTimeout(() => {
+          if (!shadowingRunning) return;
+          shadowingIdx++;
+          runShadowingStep(lesson, speechLang);
+        }, shadowingPauseSec * 1000);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startVoiceInput(targetInputId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Reconhecimento de voz não disponível neste navegador. Use o teclado.', 'warning');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = getActiveLang().speechLang || 'en-US';
+      rec.interimResults = false;
+      showToast('Ouvindo... fale no idioma estudado!', 'info');
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        const el = document.getElementById(targetInputId);
+        if (el) {
+          el.value = (el.value ? el.value + ' ' : '') + transcript;
+          el.focus();
+        }
+      };
+      rec.onerror = () => showToast('Não foi possível captar o áudio. Tente novamente.', 'warning');
+      rec.start();
+    }
+
+    // =========================================================================
+    // 5. SM-2 SPACED REPETITION ALGORITHM
+    // =========================================================================
+    function getDueFlashcards(lang = getActiveLang()) {
+      const now = Date.now();
+      return (lang.flashcards || []).filter(fc => !fc.due || fc.due <= now);
+    }
+
+    function previewSM2Interval(fc, quality) {
+      // quality: 1 = Errei, 2 = Difícil, 3 = Bom, 4 = Fácil
+      let interval = fc.interval || 0;
+      let reps = fc.reps || 0;
+      if (quality === 1) return '10 min';
+      if (quality === 2) return reps === 0 ? '1 dia' : `${Math.max(1, Math.round(interval * 1.2))} dias`;
+      if (quality === 3) {
+        if (reps === 0) return '1 dia';
+        if (reps === 1) return '4 dias';
+        return `${Math.round(interval * (fc.ease || 2.5))} dias`;
+      }
+      if (quality === 4) {
+        if (reps === 0) return '4 dias';
+        return `${Math.round(Math.max(4, interval) * (fc.ease || 2.5) * 1.3)} dias`;
+      }
+      return '1 dia';
+    }
+
+    function rateFlashcard(fcId, quality) {
+      const lang = getActiveLang();
+      const fc = lang.flashcards.find(c => c.id === fcId);
+      if (!fc) return;
+
+      let ease = fc.ease || 2.5;
+      let reps = fc.reps || 0;
+      let interval = fc.interval || 0;
+      const now = Date.now();
+
+      if (quality === 1) {
+        reps = 0;
+        interval = 0;
+        fc.due = now + 10 * 60 * 1000; // 10 min
+        ease = Math.max(1.3, ease - 0.2);
+      } else if (quality === 2) {
+        reps = Math.max(1, reps);
+        interval = reps === 1 ? 1 : Math.max(1, Math.round(interval * 1.2));
+        ease = Math.max(1.3, ease - 0.14);
+        fc.due = now + interval * 86400000;
+      } else if (quality === 3) {
+        if (reps === 0) interval = 1;
+        else if (reps === 1) interval = 4;
+        else interval = Math.round(interval * ease);
+        reps += 1;
+        fc.due = now + interval * 86400000;
+      } else if (quality === 4) {
+        if (reps === 0) interval = 4;
+        else interval = Math.round(Math.max(4, interval) * ease * 1.3);
+        reps += 1;
+        ease += 0.15;
+        fc.due = now + interval * 86400000;
+      }
+
+      fc.ease = Number(ease.toFixed(2));
+      fc.reps = reps;
+      fc.interval = interval;
+      state.dailyChecklist.flashcards = true;
+      state.strands.study = Math.min(100, (state.strands.study || 0) + 2);
+      saveState();
+      fcFlipped = false;
+      renderSidebar();
+      renderView();
+    }
+
+    // Keyboard shortcuts for Flashcards
+    document.addEventListener('keydown', (e) => {
+      if (state.activeView !== 'flashcards' || fcTab !== 'study') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const due = getDueFlashcards();
+      if (!due.length) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        fcFlipped = !fcFlipped;
+        renderView();
+      } else if (fcFlipped && ['1', '2', '3', '4'].includes(e.key)) {
+        rateFlashcard(due[0].id, Number(e.key));
+      }
+    });
+
+    // =========================================================================
+    // 6. UI HELPERS (TOAST, MODAL, THEME, SIDEBAR)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-500/40 text-emerald-300',
+        warning: 'border-amber-500/40 text-amber-300',
+        error: 'border-red-500/40 text-red-300',
+        info: 'border-sky-500/40 text-sky-300'
+      };
+      const el = document.createElement('div');
+      el.className = `toast card px-4 py-2.5 text-xs sm:text-sm font-medium border ${colors[type] || colors.info} shadow-xl max-w-xs`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function openPhoneticGuideModal() {
+      openModal('Como ler a fonética (Sem IPA)', PHONETIC_GUIDE_HTML);
+    }
+
+    function openMethodModal(methodId) {
+      const m = METHODS.find(x => x.id === methodId);
+      if (!m) return;
+      openModal(m.title, `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-app border border-app">
+          <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background:${m.color}22; color:${m.color}">
+            <i data-lucide="${m.icon}" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Referência consolidada</div>
+            <div class="font-semibold text-white">${m.author}</div>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-1">O que é e por que funciona</h4>
+          <p class="text-muted">${m.what}</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-1">Como fazer na prática (sessões de 15 min)</h4>
+          <p class="text-muted">${m.how}</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-400 mb-1">Erros comuns a evitar</h4>
+          <p class="text-muted">${m.mistakes}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-accent-soft border border-app">
+          <h4 class="font-bold text-white mb-1">Como o LinguaLab aplica</h4>
+          <p class="text-xs text-gray-200">${m.applied}</p>
+        </div>
+      `);
+    }
+
+    function setTheme(themeName) {
+      const valid = ['obsidian', 'emerald', 'amber'];
+      if (!valid.includes(themeName)) return;
+      state.theme = themeName;
+      document.documentElement.setAttribute('data-theme', themeName);
+      saveState();
+      if (state.activeView === 'settings') renderView();
+    }
+
+    function toggleSidebarCollapse() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
+      sb.classList.toggle('w-64', !state.sidebarCollapsed);
+      sb.classList.toggle('w-20', state.sidebarCollapsed);
+      saveState();
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function switchView(viewId) {
+      shadowingRunning = false;
+      window.speechSynthesis.cancel();
+      state.activeView = viewId;
+      saveState();
+      toggleMobileSidebar(false);
+      renderSidebar();
+      renderHeader();
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchLanguage(langId) {
+      if (!state.languages[langId]) return;
+      state.activeLanguageId = langId;
+      currentLessonId = null;
+      fcFlipped = false;
+      saveState();
+      renderHeader();
+      renderSidebar();
+      renderView();
+      showToast(`Idioma ativo: ${state.languages[langId].flag} ${state.languages[langId].name}`);
+    }
+
+    function renderHeader() {
+      const nav = NAV_ITEMS.find(n => n.id === state.activeView) || NAV_ITEMS[0];
+      document.getElementById('header-title').textContent = nav.label;
+      document.getElementById('header-subtitle').textContent = nav.subtitle;
+      document.getElementById('header-streak').textContent = `${state.streak || 1} ${state.streak === 1 ? 'dia' : 'dias'}`;
+
+      const select = document.getElementById('header-lang-select');
+      select.innerHTML = Object.values(state.languages)
+        .map(l => `<option value="${l.id}" ${l.id === state.activeLanguageId ? 'selected' : ''}>${l.flag} ${l.name} (${l.level})</option>`)
+        .join('');
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      const dueCount = getDueFlashcards().length;
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeView === item.id;
+        return `
+          <button onclick="switchView('${item.id}')" class="nav-item w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-accent-soft text-white border border-app' : 'text-muted hover:text-white hover:bg-hover'}">
+            <span class="flex items-center gap-3 min-w-0">
+              <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${active ? 'text-accent' : ''}"></i>
+              <span class="nav-label truncate">${item.label}</span>
+            </span>
+            ${item.badge && dueCount > 0 ? `<span class="nav-label text-[11px] font-bold px-2 py-0.5 rounded-full bg-accent text-white">${dueCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function methodHeaderBadge(methodId) {
+      if (!methodId) return '';
+      const m = METHODS.find(x => x.id === methodId);
+      if (!m) return '';
+      return `
+        <button onclick="openMethodModal('${m.id}')" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-app bg-card hover:bg-hover text-muted hover:text-white transition" title="Ver como este método funciona">
+          <i data-lucide="${m.icon}" class="w-3.5 h-3.5" style="color:${m.color}"></i>
+          <span>Método: ${m.title}</span>
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 opacity-70"></i>
+        </button>
+      `;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatSimpleMarkdown(text = '') {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    // =========================================================================
+    // 7. VIEW RENDERERS
+    // =========================================================================
+    function renderView() {
+      const container = document.getElementById('main-content');
+      const v = state.activeView;
+      if (v === 'home') container.innerHTML = renderHomeView();
+      else if (v === 'lessons') container.innerHTML = renderLessonsView();
+      else if (v === 'flashcards') container.innerHTML = renderFlashcardsView();
+      else if (v === 'phonetics') container.innerHTML = renderPhoneticsView();
+      else if (v === 'chunks') container.innerHTML = renderChunksView();
+      else if (v === 'conversation') container.innerHTML = renderConversationView();
+      else if (v === 'methods') container.innerHTML = renderMethodsView();
+      else if (v === 'languages') container.innerHTML = renderLanguagesView();
+      else if (v === 'settings') container.innerHTML = renderSettingsView();
+      lucide.createIcons();
+    }
+
+    // --- 7.1 HOME ---
+    function renderHomeView() {
+      const lang = getActiveLang();
+      const due = getDueFlashcards(lang).length;
+      const doneLessons = (lang.lessons || []).filter(l => l.completed).length;
+      const mm = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const ss = String(timerSeconds % 60).padStart(2, '0');
+      const cl = state.dailyChecklist || {};
+      const acc = (lang.accelerators || [])[0];
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Hero Welcome -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight">Bom dia! Pronto para 15 min de ${lang.flag} ${lang.name}?</h2>
+              <p class="text-sm text-muted mt-1">Nível atual <strong class="text-white">${lang.level}</strong> • Método <span class="text-phonetic">Fluent Forever</span> + <span class="text-phonetic">Four Strands</span> (Sem IPA)</p>
+            </div>
+            ${methodHeaderBadge('four-strands')}
+          </div>
+
+          <!-- Top Grid: Timer + Checklist -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- 15 Min Timer -->
+            <div class="card p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Sessão Diária</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-accent-soft text-accent font-semibold">Meta: 15 min</span>
+              </div>
+              <div class="text-center py-2">
+                <div id="home-timer-display" class="text-5xl font-extrabold tracking-tight tabular-nums">${mm}:${ss}</div>
+                <p class="text-xs text-muted mt-1">${timerRunning ? 'Sessão em andamento...' : 'Foque por apenas 15 minutos hoje'}</p>
+              </div>
+              <div class="flex gap-2 justify-center">
+                <button onclick="toggleDailyTimer()" class="btn btn-primary flex-1">
+                  <i data-lucide="${timerRunning ? 'pause' : 'play'}" class="w-4 h-4"></i>
+                  <span>${timerRunning ? 'Pausar' : 'Iniciar'}</span>
+                </button>
+                <button onclick="resetDailyTimer()" class="btn btn-ghost" title="Resetar cronômetro">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Step Checklist -->
+            <div class="card p-5 lg:col-span-7">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-sm">Checklist de Hoje (Paul Nation + Wyner)</h3>
+                <button onclick="openMethodModal('four-strands')" class="text-xs text-phonetic hover:underline">Por que 4 passos?</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${[
+                  { k: 'phonetics', label: '1. Fonética / Ouvido', time: '3 min', view: 'phonetics', icon: 'ear' },
+                  { k: 'flashcards', label: '2. Flashcards SRS', time: '4 min', view: 'flashcards', icon: 'layers' },
+                  { k: 'input', label: '3. Lição i+1 / Shadowing', time: '4 min', view: 'lessons', icon: 'book-open' },
+                  { k: 'output', label: '4. Conversação / Output', time: '4 min', view: 'conversation', icon: 'message-circle' }
+                ].map(step => `
+                  <div class="flex items-center justify-between p-3 rounded-xl border border-app bg-app/70 hover:bg-hover transition">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                      <input type="checkbox" ${cl[step.k] ? 'checked' : ''} onchange="toggleChecklist('${step.k}')" class="w-4 h-4 accent-indigo-500 rounded cursor-pointer shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-semibold truncate ${cl[step.k] ? 'line-through text-muted' : 'text-white'}">${step.label}</div>
+                        <div class="text-[11px] text-muted">${step.time}</div>
+                      </div>
+                    </label>
+                    <button onclick="switchView('${step.view}')" class="btn-icon !p-1.5" title="Ir para ${step.label}">
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats & Four Strands Bars -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="card p-5 lg:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm">Equilíbrio das Quatro Vertentes</h3>
+                <span class="text-xs text-muted">Ideal: 25% cada</span>
+              </div>
+              ${[
+                { name: 'Input focado no significado (Lições)', val: state.strands.input || 20, color: '#38BDF8' },
+                { name: 'Output focado no significado (Conversa)', val: state.strands.output || 15, color: '#F97316' },
+                { name: 'Estudo focado na língua (SRS + Sons)', val: state.strands.study || 25, color: '#6366F1' },
+                { name: 'Fluência (Shadowing + 4/3/2)', val: state.strands.fluency || 10, color: '#10B981' }
+              ].map(bar => `
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-muted">${bar.name}</span>
+                    <span class="font-semibold">${bar.val}%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-app overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, bar.val)}%; background:${bar.color}"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Quick Shortcuts & Stats -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+              <button onclick="switchView('flashcards')" class="card p-4 text-left hover:bg-hover transition">
+                <div class="flex items-center justify-between mb-2">
+                  <i data-lucide="layers" class="w-5 h-5 text-accent"></i>
+                  <span class="text-xs font-bold text-accent">${due} pendentes</span>
+                </div>
+                <div class="text-2xl font-bold">${(lang.flashcards || []).length}</div>
+                <div class="text-xs text-muted">Flashcards no total</div>
+              </button>
+              <button onclick="switchView('lessons')" class="card p-4 text-left hover:bg-hover transition">
+                <div class="flex items-center justify-between mb-2">
+                  <i data-lucide="book-open" class="w-5 h-5 text-phonetic"></i>
+                  <span class="text-xs font-bold text-emerald-400">${doneLessons}/${(lang.lessons || []).length}</span>
+                </div>
+                <div class="text-2xl font-bold">${(lang.lessons || []).length}</div>
+                <div class="text-xs text-muted">Lições i+1</div>
+              </button>
+              <button onclick="switchView('conversation')" class="card p-4 text-left hover:bg-hover transition col-span-2 flex items-center justify-between">
+                <div>
+                  <div class="font-bold text-sm">Praticar Conversação Agora</div>
+                  <div class="text-xs text-muted mt-0.5">Fale ou digite com o Tutor IA (com fonética PT-BR)</div>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-accent-soft flex items-center justify-center text-accent shrink-0">
+                  <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Highlight Accelerator -->
+          ${acc ? `
+            <div class="card p-5 border-l-4" style="border-left-color: var(--phonetic)">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-phonetic">Acelerador Rápido de ${lang.name}</div>
+                  <h3 class="font-bold text-base mt-0.5">${escapeHtml(acc.title)}</h3>
+                </div>
+                <button onclick="switchView('languages')" class="btn btn-ghost !py-1.5 text-xs shrink-0">Ver todos os aceleradores</button>
+              </div>
+              <p class="text-xs text-muted mb-3">${escapeHtml(acc.summary)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${(acc.examples || []).slice(0, 3).map(ex => `
+                  <div class="p-3 rounded-xl bg-app border border-app">
+                    <div class="font-semibold text-sm text-white">${escapeHtml(ex.target)}</div>
+                    <div class="text-xs text-phonetic mt-0.5">${escapeHtml(ex.phonetic)}</div>
+                    <div class="text-xs text-muted mt-1">${escapeHtml(ex.pt)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function toggleDailyTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      } else {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            const el = document.getElementById('home-timer-display');
+            if (el) {
+              const mm = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+              const ss = String(timerSeconds % 60).padStart(2, '0');
+              el.textContent = `${mm}:${ss}`;
+            }
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            showToast('Parabéns! Você concluiu sua sessão diária de 15 minutos! 🔥', 'success');
+            renderView();
+          }
+        }, 1000);
+      }
+      renderView();
+    }
+
+    function resetDailyTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 15 * 60;
+      renderView();
+    }
+
+    function toggleChecklist(key) {
+      state.dailyChecklist[key] = !state.dailyChecklist[key];
+      if (state.dailyChecklist[key]) {
+        const map = { phonetics: 'study', flashcards: 'study', input: 'input', output: 'output' };
+        const sKey = map[key] || 'study';
+        state.strands[sKey] = Math.min(100, (state.strands[sKey] || 0) + 5);
+      }
+      saveState();
+      renderView();
+    }
+
+    // --- 7.2 LESSONS ---
+    function renderLessonsView() {
+      const lang = getActiveLang();
+      const lessons = lang.lessons || [];
+      if (!currentLessonId && lessons.length) currentLessonId = lessons[0].id;
+      const activeLesson = lessons.find(l => l.id === currentLessonId) || lessons[0];
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              ${methodHeaderBadge('input-i1')}
+              ${methodHeaderBadge('shadowing')}
+            </div>
+            <button onclick="openAddLessonModal()" class="btn btn-primary !py-2 text-xs">
+              <i data-lucide="plus" class="w-4 h-4"></i> Nova Lição
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Lesson List -->
+            <div class="lg:col-span-4 space-y-2.5">
+              ${lessons.map(l => `
+                <button onclick="selectLesson('${l.id}')" class="w-full text-left card p-3.5 transition hover:bg-hover ${activeLesson && activeLesson.id === l.id ? 'border-accent bg-accent-soft' : ''}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-app border border-app text-phonetic">${escapeHtml(l.level || lang.level)}</span>
+                        <span class="font-semibold text-sm truncate">${escapeHtml(l.title)}</span>
+                      </div>
+                      <p class="text-xs text-muted mt-1 line-clamp-2">${escapeHtml(l.description || '')}</p>
+                    </div>
+                    ${l.completed ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>` : ''}
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Active Lesson -->
+            <div class="lg:col-span-8">
+              ${activeLesson ? `
+                <div class="card p-5 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-app pb-4">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-accent-soft text-accent">${escapeHtml(activeLesson.level)}</span>
+                        <h3 class="text-lg font-bold">${escapeHtml(activeLesson.title)}</h3>
+                      </div>
+                      <p class="text-xs text-muted mt-1">${escapeHtml(activeLesson.description)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button onclick="deleteLesson('${activeLesson.id}')" class="btn-icon text-red-400" title="Excluir lição">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Controls -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="speakLessonAll('${activeLesson.id}', 1.0)" class="btn btn-primary !py-1.5 text-xs">
+                      <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Ouvir tudo
+                    </button>
+                    <button onclick="speakLessonAll('${activeLesson.id}', 0.7)" class="btn btn-ghost !py-1.5 text-xs">
+                      <i data-lucide="turtle" class="w-3.5 h-3.5"></i> Tudo 0.7x
+                    </button>
+                    <button onclick="toggleShadowing('${activeLesson.id}')" class="btn ${shadowingRunning ? 'bg-amber-500 text-black' : 'btn-ghost'} !py-1.5 text-xs">
+                      <i data-lucide="${shadowingRunning ? 'square' : 'mic'}" class="w-3.5 h-3.5"></i>
+                      <span>${shadowingRunning ? 'Parar Shadowing' : 'Modo Shadowing'}</span>
+                    </button>
+                    <button onclick="showTranslations=!showTranslations; renderView()" class="btn btn-ghost !py-1.5 text-xs">
+                      <i data-lucide="${showTranslations ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                      <span>${showTranslations ? 'Ocultar tradução' : 'Mostrar tradução'}</span>
+                    </button>
+                    <button onclick="toggleLessonCompleted('${activeLesson.id}')" class="btn btn-ghost !py-1.5 text-xs ml-auto ${activeLesson.completed ? 'text-emerald-400 border-emerald-500/40' : ''}">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                      <span>${activeLesson.completed ? 'Concluída' : 'Marcar concluída'}</span>
+                    </button>
+                  </div>
+
+                  <!-- Sentences -->
+                  <div class="space-y-3">
+                    ${activeLesson.sentences.map((s, idx) => `
+                      <div class="p-4 rounded-xl bg-app border border-app transition ${shadowingRunning && shadowingIdx === idx ? 'shadowing-active' : ''}">
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="space-y-1 flex-1 min-w-0">
+                            <div class="flex items-baseline gap-2">
+                              <span class="text-xs font-bold text-muted shrink-0">${idx + 1}.</span>
+                              <div class="text-base sm:text-lg font-semibold text-white leading-snug">${escapeHtml(s.text)}</div>
+                            </div>
+                            <div class="text-sm text-phonetic pl-5 font-medium">${escapeHtml(s.phonetic)}</div>
+                            ${showTranslations ? `<div class="text-xs text-muted pl-5 pt-0.5">${escapeHtml(s.translation)}</div>` : ''}
+                          </div>
+                          <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0">
+                            <button onclick="speakText('${escapeHtml(s.text).replace(/'/g, "\\'")}', 1.0)" class="btn-icon" title="Ouvir 1.0x">
+                              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="speakText('${escapeHtml(s.text).replace(/'/g, "\\'")}', 0.7)" class="btn-icon text-[11px] font-bold px-2" title="Ouvir lento 0.7x">0.7x</button>
+                            <button onclick="addSentenceToFlashcards('${activeLesson.id}', ${idx})" class="btn-icon text-accent" title="Criar flashcard desta frase">
+                              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : `<div class="card p-8 text-center text-muted">Nenhuma lição cadastrada. Clique em "Nova Lição" ou peça ao bot IA!</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectLesson(id) {
+      shadowingRunning = false;
+      window.speechSynthesis.cancel();
+      currentLessonId = id;
+      renderView();
+    }
+
+    function toggleLessonCompleted(id) {
+      const l = getActiveLang().lessons.find(x => x.id === id);
+      if (!l) return;
+      l.completed = !l.completed;
+      if (l.completed) {
+        state.dailyChecklist.input = true;
+        state.strands.input = Math.min(100, (state.strands.input || 0) + 5);
+        showToast('Lição marcada como concluída! 🎉');
+      }
+      saveState();
+      renderView();
+    }
+
+    function addSentenceToFlashcards(lessonId, idx) {
+      const lang = getActiveLang();
+      const l = lang.lessons.find(x => x.id === lessonId);
+      if (!l || !l.sentences[idx]) return;
+      const s = l.sentences[idx];
+      lang.flashcards.push({
+        id: 'fc-' + Date.now(),
+        front: s.text,
+        phonetic: s.phonetic,
+        back: s.translation,
+        example: s.text,
+        examplePhonetic: s.phonetic,
+        exampleTranslation: s.translation,
+        category: l.title,
+        tip: '📖',
+        interval: 0, ease: 2.5, reps: 0, due: 0
+      });
+      saveState();
+      renderSidebar();
+      showToast('Flashcard criado a partir da frase!');
+    }
+
+    function deleteLesson(id) {
+      const lang = getActiveLang();
+      lang.lessons = lang.lessons.filter(l => l.id !== id);
+      currentLessonId = lang.lessons[0]?.id || null;
+      saveState();
+      renderView();
+      showToast('Lição removida.', 'info');
+    }
+
+    function openAddLessonModal() {
+      openModal('Nova Lição (i+1)', `
+        <form onsubmit="submitNewLesson(event)" class="space-y-3">
+          <div>
+            <label class="text-xs text-muted block mb-1">Título</label>
+            <input id="nl-title" class="input-app" required placeholder="Ex.: No Aeroporto" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-muted block mb-1">Nível CEFR</label>
+              <select id="nl-level" class="input-app"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Descrição curta</label>
+              <input id="nl-desc" class="input-app" placeholder="Ex.: Frases essenciais de viagem" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Frase 1 (idioma alvo)</label>
+            <input id="nl-s1" class="input-app" required placeholder="Ex.: Where is my gate?" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-muted block mb-1">Fonética PT-BR (sem IPA)</label>
+              <input id="nl-p1" class="input-app" required placeholder="Ex.: uér iz mái guêit?" />
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Tradução PT-BR</label>
+              <input id="nl-t1" class="input-app" required placeholder="Ex.: Onde é o meu portão?" />
+            </div>
+          </div>
+          <p class="text-[11px] text-muted">Dica: para criar lições completas automaticamente com várias frases, peça ao bot flutuante "IA • Editar App" no canto inferior direito!</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar Lição</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewLesson(e) {
+      e.preventDefault();
+      const lang = getActiveLang();
+      const id = 'l-' + Date.now();
+      lang.lessons.unshift({
+        id,
+        title: document.getElementById('nl-title').value.trim(),
+        level: document.getElementById('nl-level').value,
+        description: document.getElementById('nl-desc').value.trim() || 'Lição personalizada.',
+        completed: false,
+        sentences: [{
+          text: document.getElementById('nl-s1').value.trim(),
+          phonetic: document.getElementById('nl-p1').value.trim(),
+          translation: document.getElementById('nl-t1').value.trim()
+        }]
+      });
+      currentLessonId = id;
+      saveState();
+      closeModal();
+      renderView();
+      showToast('Nova lição adicionada!');
+    }
+
+    // --- 7.3 FLASHCARDS (SM-2) ---
+    function renderFlashcardsView() {
+      const lang = getActiveLang();
+      const due = getDueFlashcards(lang);
+      const cats = ['Todas', ...new Set((lang.flashcards || []).map(c => c.category || 'Geral'))];
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="fcTab='study'; fcFlipped=false; renderView()" class="btn ${fcTab === 'study' ? 'btn-primary' : 'btn-ghost'} !py-2 text-xs">
+                Estudar Hoje (${due.length})
+              </button>
+              <button onclick="fcTab='all'; renderView()" class="btn ${fcTab === 'all' ? 'btn-primary' : 'btn-ghost'} !py-2 text-xs">
+                Todos os Cartões (${(lang.flashcards || []).length})
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              ${methodHeaderBadge('srs-sm2')}
+              <button onclick="openAddFlashcardModal()" class="btn btn-primary !py-2 text-xs">
+                <i data-lucide="plus" class="w-4 h-4"></i> Criar
+              </button>
+            </div>
+          </div>
+
+          ${fcTab === 'study' ? renderFlashcardStudy(due) : renderFlashcardAll(lang.flashcards || [], cats)}
+        </div>
+      `;
+    }
+
+    function renderFlashcardStudy(due) {
+      if (!due.length) {
+        return `
+          <div class="card p-10 text-center max-w-lg mx-auto space-y-3">
+            <div class="text-5xl">🎉</div>
+            <h3 class="text-xl font-bold">Revisão concluída por hoje!</h3>
+            <p class="text-sm text-muted">Você zerou seus cartões pendentes. A repetição espaçada (SM-2) vai trazer cada um de volta na hora exata antes do esquecimento.</p>
+            <div class="flex justify-center gap-2 pt-2">
+              <button onclick="fcTab='all'; renderView()" class="btn btn-ghost text-xs">Ver todos os cartões</button>
+              <button onclick="openAddFlashcardModal()" class="btn btn-primary text-xs">Adicionar novo cartão</button>
+            </div>
+          </div>
+        `;
+      }
+      const fc = due[0];
+      return `
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="flex items-center justify-between text-xs text-muted px-1">
+            <span>Cartões pendentes: <strong class="text-white">${due.length}</strong></span>
+            <span>Atalhos: <kbd class="px-1.5 py-0.5 rounded bg-card border border-app">Espaço</kbd> virar • <kbd class="px-1.5 py-0.5 rounded bg-card border border-app">1–4</kbd> avaliar</span>
+          </div>
+
+          <div class="card p-6 sm:p-8 min-h-[280px] flex flex-col justify-between text-center">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-accent-soft text-accent font-semibold">${escapeHtml(fc.category || 'Geral')}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="speakText('${escapeHtml(fc.front).replace(/'/g, "\\'")}', 1.0)" class="btn-icon" title="Ouvir 1.0x">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="speakText('${escapeHtml(fc.front).replace(/'/g, "\\'")}', 0.7)" class="btn-icon text-xs font-bold px-2" title="Ouvir lento 0.7x">0.7x</button>
+              </div>
+            </div>
+
+            <div class="py-6 space-y-2">
+              ${fc.tip ? `<div class="text-4xl mb-2">${escapeHtml(fc.tip)}</div>` : ''}
+              <div class="text-2xl sm:text-3xl font-bold text-white leading-tight">${escapeHtml(fc.front)}</div>
+              <div class="text-base sm:text-lg text-phonetic font-medium">${escapeHtml(fc.phonetic)}</div>
+            </div>
+
+            ${fcFlipped ? `
+              <div class="border-t border-app pt-5 space-y-3 text-left fade-in">
+                <div class="text-center">
+                  <div class="text-xs uppercase tracking-wider text-muted mb-1">Tradução</div>
+                  <div class="text-xl font-bold text-emerald-400">${escapeHtml(fc.back)}</div>
+                </div>
+                ${fc.example ? `
+                  <div class="p-3.5 rounded-xl bg-app border border-app space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="text-sm font-semibold text-white">${escapeHtml(fc.example)}</div>
+                      <button onclick="speakText('${escapeHtml(fc.example).replace(/'/g, "\\'")}', 0.9)" class="btn-icon !p-1 shrink-0"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                    <div class="text-xs text-phonetic">${escapeHtml(fc.examplePhonetic || '')}</div>
+                    <div class="text-xs text-muted">${escapeHtml(fc.exampleTranslation || '')}</div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <button onclick="fcFlipped=true; renderView()" class="btn btn-primary w-full py-3">
+                Mostrar resposta
+              </button>
+            `}
+          </div>
+
+          ${fcFlipped ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 fade-in">
+              <button onclick="rateFlashcard('${fc.id}', 1)" class="card p-3 hover:border-red-500/60 transition text-center">
+                <div class="text-sm font-bold text-red-400">Errei (1)</div>
+                <div class="text-[11px] text-muted mt-0.5">${previewSM2Interval(fc, 1)}</div>
+              </button>
+              <button onclick="rateFlashcard('${fc.id}', 2)" class="card p-3 hover:border-amber-500/60 transition text-center">
+                <div class="text-sm font-bold text-amber-400">Difícil (2)</div>
+                <div class="text-[11px] text-muted mt-0.5">${previewSM2Interval(fc, 2)}</div>
+              </button>
+              <button onclick="rateFlashcard('${fc.id}', 3)" class="card p-3 hover:border-emerald-500/60 transition text-center">
+                <div class="text-sm font-bold text-emerald-400">Bom (3)</div>
+                <div class="text-[11px] text-muted mt-0.5">${previewSM2Interval(fc, 3)}</div>
+              </button>
+              <button onclick="rateFlashcard('${fc.id}', 4)" class="card p-3 hover:border-sky-500/60 transition text-center">
+                <div class="text-sm font-bold text-sky-400">Fácil (4)</div>
+                <div class="text-[11px] text-muted mt-0.5">${previewSM2Interval(fc, 4)}</div>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderFlashcardAll(cards, cats) {
+      const filtered = cards.filter(c => {
+        const matchCat = fcCategory === 'Todas' || (c.category || 'Geral') === fcCategory;
+        const q = fcSearch.toLowerCase();
+        const matchQ = !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.phonetic || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" value="${escapeHtml(fcSearch)}" oninput="fcSearch=this.value; renderView()" placeholder="Buscar cartão..." class="input-app sm:max-w-xs" />
+            <select onchange="fcCategory=this.value; renderView()" class="input-app sm:w-48">
+              ${cats.map(c => `<option ${c === fcCategory ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${filtered.map(c => `
+              <div class="card p-4 flex flex-col justify-between gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-accent-soft text-accent">${escapeHtml(c.category || 'Geral')}</span>
+                    <div class="text-base font-bold text-white mt-1.5">${escapeHtml(c.front)}</div>
+                    <div class="text-xs text-phonetic">${escapeHtml(c.phonetic)}</div>
+                    <div class="text-xs text-muted mt-1">${escapeHtml(c.back)}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="speakText('${escapeHtml(c.front).replace(/'/g, "\\'")}', 1.0)" class="btn-icon"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="deleteFlashcard('${c.id}')" class="btn-icon text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteFlashcard(id) {
+      const lang = getActiveLang();
+      lang.flashcards = lang.flashcards.filter(c => c.id !== id);
+      saveState();
+      renderSidebar();
+      renderView();
+      showToast('Flashcard excluído.', 'info');
+    }
+
+    function openAddFlashcardModal() {
+      openModal('Criar Flashcard', `
+        <form onsubmit="submitNewFlashcard(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-muted block mb-1">Frente (idioma alvo)</label>
+              <input id="nf-front" class="input-app" required placeholder="Ex.: Good morning" />
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Fonética PT-BR (sem IPA)</label>
+              <input id="nf-phon" class="input-app" required placeholder="Ex.: gúd MÓR-nin" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-muted block mb-1">Tradução PT-BR</label>
+              <input id="nf-back" class="input-app" required placeholder="Ex.: Bom dia" />
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Categoria</label>
+              <input id="nf-cat" class="input-app" value="Geral" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Frase de exemplo (opcional)</label>
+            <input id="nf-ex" class="input-app" placeholder="Ex.: Good morning, everyone!" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-muted block mb-1">Fonética do exemplo</label>
+              <input id="nf-exp" class="input-app" placeholder="Ex.: gúd MÓR-nin, É-vri-uân!" />
+            </div>
+            <div>
+              <label class="text-xs text-muted block mb-1">Tradução do exemplo</label>
+              <input id="nf-ext" class="input-app" placeholder="Ex.: Bom dia a todos!" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar Flashcard</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewFlashcard(e) {
+      e.preventDefault();
+      const lang = getActiveLang();
+      lang.flashcards.unshift({
+        id: 'fc-' + Date.now(),
+        front: document.getElementById('nf-front').value.trim(),
+        phonetic: document.getElementById('nf-phon').value.trim(),
+        back: document.getElementById('nf-back').value.trim(),
+        category: document.getElementById('nf-cat').value.trim() || 'Geral',
+        example: document.getElementById('nf-ex').value.trim(),
+        examplePhonetic: document.getElementById('nf-exp').value.trim(),
+        exampleTranslation: document.getElementById('nf-ext').value.trim(),
+        tip: '✨',
+        interval: 0, ease: 2.5, reps: 0, due: 0
+      });
+      saveState();
+      closeModal();
+      renderSidebar();
+      renderView();
+      showToast('Flashcard criado!');
+    }
+
+    // --- 7.4 PHONETICS ---
+    function renderPhoneticsView() {
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-muted">Treine o ouvido primeiro (sem nenhum símbolo IPA).</p>
+            <div class="flex gap-2">
+              ${methodHeaderBadge('phonetics-no-ipa')}
+              <button onclick="openPhoneticGuideModal()" class="btn btn-ghost !py-1.5 text-xs text-phonetic">Guia de leitura</button>
+            </div>
+          </div>
+
+          <!-- Minimal Pairs Quiz -->
+          <div class="card p-5 space-y-3 border-l-4" style="border-left-color: var(--accent)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">Quiz Rápido de Ouvido (Pares Mínimos)</h3>
+                <p class="text-xs text-muted">Ouça uma palavra e identifique qual do par foi falada.</p>
+              </div>
+              <button onclick="startMinimalPairQuiz()" class="btn btn-primary !py-2 text-xs">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> ${quizTarget ? 'Ouvir novo par' : 'Começar Quiz'}
+              </button>
+            </div>
+            ${quizTarget ? `
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="speakText('${quizTarget.correct.word}', 0.85, 'en-US')" class="btn btn-ghost !py-2 text-xs">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i> Repetir áudio
+                </button>
+                <button onclick="answerMinimalPairQuiz('${quizTarget.pair.a.word}')" class="btn btn-ghost !py-2 px-5 font-bold">${quizTarget.pair.a.word} <span class="text-phonetic font-normal">(${quizTarget.pair.a.phonetic})</span></button>
+                <button onclick="answerMinimalPairQuiz('${quizTarget.pair.b.word}')" class="btn btn-ghost !py-2 px-5 font-bold">${quizTarget.pair.b.word} <span class="text-phonetic font-normal">(${quizTarget.pair.b.phonetic})</span></button>
+              </div>
+              ${quizFeedback ? `<div class="text-xs font-semibold pt-1">${quizFeedback}</div>` : ''}
+            ` : ''}
+          </div>
+
+          <!-- Minimal Pairs Grid -->
+          <div>
+            <h3 class="font-bold text-sm mb-3">Pares Mínimos Essenciais (Inglês)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${MINIMAL_PAIRS.map(p => `
+                <div class="card p-4 space-y-3">
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="speakText('${p.a.word}', 0.85, 'en-US')" class="p-3 rounded-xl bg-app border border-app hover:border-accent text-left transition">
+                      <div class="flex items-center justify-between">
+                        <span class="font-bold text-base text-white">${p.a.word}</span>
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5 text-muted"></i>
+                      </div>
+                      <div class="text-xs text-phonetic font-medium mt-0.5">${p.a.phonetic}</div>
+                      <div class="text-[11px] text-muted mt-0.5">${p.a.pt}</div>
+                    </button>
+                    <button onclick="speakText('${p.b.word}', 0.85, 'en-US')" class="p-3 rounded-xl bg-app border border-app hover:border-accent text-left transition">
+                      <div class="flex items-center justify-between">
+                        <span class="font-bold text-base text-white">${p.b.word}</span>
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5 text-muted"></i>
+                      </div>
+                      <div class="text-xs text-phonetic font-medium mt-0.5">${p.b.phonetic}</div>
+                      <div class="text-[11px] text-muted mt-0.5">${p.b.pt}</div>
+                    </button>
+                  </div>
+                  <p class="text-xs text-muted">${p.tip}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Problem sounds table -->
+          <div class="card p-5 overflow-x-auto">
+            <h3 class="font-bold text-sm mb-3">Sons problemáticos para brasileiros (Sem IPA)</h3>
+            <table class="w-full text-left text-xs border-collapse min-w-[540px]">
+              <thead>
+                <tr class="border-b border-app text-muted">
+                  <th class="py-2 pr-3">Som</th>
+                  <th class="py-2 pr-3">Exemplos</th>
+                  <th class="py-2 pr-3">Fonética PT-BR</th>
+                  <th class="py-2">Como fazer na prática</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${PROBLEM_SOUNDS.map(ps => `
+                  <tr class="border-b border-app/60 last:border-0">
+                    <td class="py-3 pr-3 font-semibold text-white whitespace-nowrap">${ps.sound}</td>
+                    <td class="py-3 pr-3 text-gray-200 whitespace-nowrap">${ps.example}</td>
+                    <td class="py-3 pr-3 text-phonetic font-medium whitespace-nowrap">${ps.phonetic}</td>
+                    <td class="py-3 text-muted">${ps.how}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function startMinimalPairQuiz() {
+      const pair = MINIMAL_PAIRS[Math.floor(Math.random() * MINIMAL_PAIRS.length)];
+      const correct = Math.random() > 0.5 ? pair.a : pair.b;
+      quizTarget = { pair, correct };
+      quizFeedback = '';
+      renderView();
+      speakText(correct.word, 0.85, 'en-US');
+    }
+
+    function answerMinimalPairQuiz(word) {
+      if (!quizTarget) return;
+      if (word === quizTarget.correct.word) {
+        quizFeedback = `<span class="text-emerald-400">✓ Acertou! Era "${quizTarget.correct.word}" (${quizTarget.correct.phonetic}).</span>`;
+        state.dailyChecklist.phonetics = true;
+        saveState();
+      } else {
+        quizFeedback = `<span class="text-amber-400">✗ Quase! A palavra falada foi "${quizTarget.correct.word}" (${quizTarget.correct.phonetic}). Ouça novamente!</span>`;
+      }
+      renderView();
+    }
+
+    // --- 7.5 CHUNKS ---
+    function renderChunksView() {
+      const lang = getActiveLang();
+      const chunks = lang.chunks || [];
+      const cats = ['Todas', ...new Set(chunks.map(c => c.category || 'Geral'))];
+      const filtered = chunks.filter(c => {
+        const mc = chunkCategory === 'Todas' || (c.category || 'Geral') === chunkCategory;
+        const q = chunkSearch.toLowerCase();
+        const mq = !q || c.text.toLowerCase().includes(q) || c.translation.toLowerCase().includes(q);
+        return mc && mq;
+      });
+
+      return `
+        <div class="space-y-5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            ${methodHeaderBadge('lexical-approach')}
+            <button onclick="openAddChunkModal()" class="btn btn-primary !py-2 text-xs">
+              <i data-lucide="plus" class="w-4 h-4"></i> Novo Chunk
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" value="${escapeHtml(chunkSearch)}" oninput="chunkSearch=this.value; renderView()" placeholder="Buscar bloco pronto..." class="input-app sm:max-w-xs" />
+            <select onchange="chunkCategory=this.value; renderView()" class="input-app sm:w-56">
+              ${cats.map(c => `<option ${c === chunkCategory ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${filtered.map(c => `
+              <div class="card p-4 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-accent-soft text-accent">${escapeHtml(c.category)}</span>
+                  <div class="text-base font-bold text-white mt-1.5">${escapeHtml(c.text)}</div>
+                  <div class="text-xs text-phonetic font-medium mt-0.5">${escapeHtml(c.phonetic)}</div>
+                  <div class="text-xs text-muted mt-1">${escapeHtml(c.translation)}</div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-1 shrink-0">
+                  <button onclick="speakText('${escapeHtml(c.text).replace(/'/g, "\\'")}', 0.95)" class="btn-icon" title="Ouvir"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                  <button onclick="addChunkToFlashcards('${c.id}')" class="btn-icon text-accent" title="Adicionar aos Flashcards"><i data-lucide="layers" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addChunkToFlashcards(id) {
+      const lang = getActiveLang();
+      const c = lang.chunks.find(x => x.id === id);
+      if (!c) return;
+      lang.flashcards.unshift({
+        id: 'fc-' + Date.now(),
+        front: c.text,
+        phonetic: c.phonetic,
+        back: c.translation,
+        category: c.category,
+        example: c.text,
+        examplePhonetic: c.phonetic,
+        exampleTranslation: c.translation,
+        tip: '🧩',
+        interval: 0, ease: 2.5, reps: 0, due: 0
+      });
+      saveState();
+      renderSidebar();
+      showToast('Chunk adicionado aos flashcards!');
+    }
+
+    function openAddChunkModal() {
+      openModal('Novo Chunk (Bloco Pronto)', `
+        <form onsubmit="submitNewChunk(event)" class="space-y-3">
+          <div>
+            <label class="text-xs text-muted block mb-1">Categoria</label>
+            <input id="nc-cat" class="input-app" value="Geral" />
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Bloco no idioma alvo</label>
+            <input id="nc-txt" class="input-app" required placeholder="Ex.: I'll take it!" />
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Fonética PT-BR (sem IPA)</label>
+            <input id="nc-pho" class="input-app" required placeholder="Ex.: áil têik it!" />
+          </div>
+          <div>
+            <label class="text-xs text-muted block mb-1">Tradução PT-BR</label>
+            <input id="nc-tra" class="input-app" required placeholder="Ex.: Eu vou levar!" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewChunk(e) {
+      e.preventDefault();
+      getActiveLang().chunks.unshift({
+        id: 'c-' + Date.now(),
+        category: document.getElementById('nc-cat').value.trim() || 'Geral',
+        text: document.getElementById('nc-txt').value.trim(),
+        phonetic: document.getElementById('nc-pho').value.trim(),
+        translation: document.getElementById('nc-tra').value.trim()
+      });
+      saveState();
+      closeModal();
+      renderView();
+      showToast('Chunk adicionado!');
+    }
+
+    // --- 7.6 CONVERSATION (AI TUTOR) ---
+    function renderConversationView() {
+      const lang = getActiveLang();
+      const scenarios = ['Conversa Livre', 'Pedindo Café', 'Apresentando-se', 'Aeroporto e Viagem', 'Rotina Diária', 'Fluência 4/3/2'];
+      const fmm = String(Math.floor(f432Seconds / 60)).padStart(2, '0');
+      const fss = String(f432Seconds % 60).padStart(2, '0');
+
+      return `
+        <div class="space-y-4 fade-in max-w-4xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${scenarios.map(sc => `
+                <button onclick="setConvScenario('${sc}')" class="text-xs px-3 py-1.5 rounded-full border transition ${state.convScenario === sc ? 'bg-accent text-white border-transparent' : 'border-app bg-card text-muted hover:text-white'}">${sc}</button>
+              `).join('')}
+            </div>
+            ${methodHeaderBadge('output-432')}
+          </div>
+
+          ${state.convScenario === 'Fluência 4/3/2' ? `
+            <div class="card p-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4" style="border-left-color: #F97316">
+              <div>
+                <div class="text-xs font-bold text-orange-400">Técnica 4/3/2 (Paul Nation)</div>
+                <div class="text-xs text-muted">Fale sobre o mesmo tema por 4 min, depois 3 min, depois 2 min.</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-lg">${fmm}:${fss}</span>
+                <button onclick="start432(240, '4 min')" class="btn btn-ghost !py-1 !px-2.5 text-xs">4m</button>
+                <button onclick="start432(180, '3 min')" class="btn btn-ghost !py-1 !px-2.5 text-xs">3m</button>
+                <button onclick="start432(120, '2 min')" class="btn btn-ghost !py-1 !px-2.5 text-xs">2m</button>
+                <button onclick="stop432()" class="btn-icon"><i data-lucide="square" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Chat History -->
+          <div id="conv-messages" class="card p-4 space-y-4 min-h-[360px] max-h-[52vh] overflow-y-auto">
+            ${(state.convHistory || []).map((msg, i) => {
+              if (msg.role === 'user') {
+                return `
+                  <div class="flex justify-end">
+                    <div class="bg-accent text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%] text-sm">
+                      ${escapeHtml(msg.text)}
+                    </div>
+                  </div>
+                `;
+              }
+              return `
+                <div class="flex justify-start">
+                  <div class="bg-app border border-app rounded-2xl rounded-tl-sm px-4 py-3 max-w-[92%] space-y-1.5">
+                    <div class="text-sm sm:text-base font-semibold text-white">${escapeHtml(msg.target)}</div>
+                    <div class="text-xs sm:text-sm text-phonetic font-medium">${escapeHtml(msg.phonetic)}</div>
+                    ${msg.translation ? `<div class="text-xs text-muted pt-0.5 border-t border-app/60 mt-1">${escapeHtml(msg.translation)}</div>` : ''}
+                    ${msg.tip ? `<div class="text-xs bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-lg p-2 mt-1.5"><strong>Dica:</strong> ${escapeHtml(msg.tip)}</div>` : ''}
+                    <div class="flex items-center gap-1 pt-1">
+                      <button onclick="speakText('${escapeHtml(msg.target).replace(/'/g, "\\'")}', 1.0)" class="btn-icon !p-1" title="Ouvir 1.0x"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+                      <button onclick="speakText('${escapeHtml(msg.target).replace(/'/g, "\\'")}', 0.7)" class="btn-icon !py-0.5 !px-1.5 text-[10px] font-bold" title="Ouvir 0.7x">0.7x</button>
+                      <button onclick="saveConvMsgToFlashcard(${i})" class="btn-icon !p-1 text-accent" title="Salvar frase como Flashcard"><i data-lucide="layers" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Input -->
+          <form onsubmit="handleConvSubmit(event)" class="flex gap-2">
+            <button type="button" onclick="startVoiceInput('conv-input')" class="btn btn-ghost !px-3 shrink-0" title="Falar pelo microfone">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <input id="conv-input" type="text" placeholder="Escreva ou fale em ${lang.name} (ou em português se travar)..." class="input-app flex-1" autocomplete="off" />
+            <button type="submit" id="conv-send-btn" class="btn btn-primary px-4 shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Enviar</span>
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function setConvScenario(sc) {
+      state.convScenario = sc;
+      saveState();
+      renderView();
+    }
+
+    function start432(sec, label) {
+      stop432();
+      f432Seconds = sec;
+      f432Phase = label;
+      f432Interval = setInterval(() => {
+        if (f432Seconds > 0) {
+          f432Seconds--;
+          renderView();
+        } else {
+          stop432();
+          showToast(`Tempo de ${label} concluído!`, 'success');
+        }
+      }, 1000);
+      renderView();
+    }
+
+    function stop432() {
+      clearInterval(f432Interval);
+      f432Interval = null;
+    }
+
+    function saveConvMsgToFlashcard(idx) {
+      const msg = state.convHistory[idx];
+      if (!msg || !msg.target) return;
+      getActiveLang().flashcards.unshift({
+        id: 'fc-' + Date.now(),
+        front: msg.target,
+        phonetic: msg.phonetic || '',
+        back: msg.translation || '',
+        example: msg.target,
+        examplePhonetic: msg.phonetic || '',
+        exampleTranslation: msg.translation || '',
+        category: 'Conversação',
+        tip: '💬',
+        interval: 0, ease: 2.5, reps: 0, due: 0
+      });
+      saveState();
+      renderSidebar();
+      showToast('Frase da conversa salva como Flashcard!');
+    }
+
+    // --- 7.7 METHODS & SCIENCE ---
+    function renderMethodsView() {
+      return `
+        <div class="space-y-5 fade-in">
+          <p class="text-sm text-muted">Clique em qualquer ícone ou cartão para abrir a explicação completa de como o método funciona e como aplicá-lo.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${METHODS.map(m => `
+              <button onclick="openMethodModal('${m.id}')" class="card p-5 text-left hover:bg-hover transition flex flex-col gap-3">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:${m.color}22; color:${m.color}">
+                  <i data-lucide="${m.icon}" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <div class="font-bold text-base text-white">${m.title}</div>
+                  <div class="text-xs text-phonetic mt-0.5">${m.author}</div>
+                  <p class="text-xs text-muted mt-2 leading-relaxed">${m.summary}</p>
+                </div>
+                <div class="text-xs font-semibold text-accent mt-auto flex items-center gap-1">
+                  Ler detalhes <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7.8 LANGUAGES & ACCELERATORS ---
+    function renderLanguagesView() {
+      const active = getActiveLang();
+      const hasFrench = !!state.languages.fr;
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Active Languages -->
+          <div>
+            <h3 class="font-bold text-sm mb-3">Idiomas Ativos</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${Object.values(state.languages).map(l => `
+                <div class="card p-4 flex items-center justify-between gap-3 ${l.id === state.activeLanguageId ? 'border-accent bg-accent-soft' : ''}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-3xl">${l.flag || '🌐'}</span>
+                    <div class="min-w-0">
+                      <div class="font-bold text-sm truncate">${escapeHtml(l.name)}</div>
+                      <div class="text-xs text-muted">Nível ${escapeHtml(l.level)} • ${(l.flashcards || []).length} cartões</div>
+                    </div>
+                  </div>
+                  <button onclick="switchLanguage('${l.id}')" class="btn ${l.id === state.activeLanguageId ? 'btn-primary' : 'btn-ghost'} !py-1.5 text-xs">
+                    ${l.id === state.activeLanguageId ? 'Ativo' : 'Usar'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 1-click French Preset -->
+          ${!hasFrench ? `
+            <div class="card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4" style="border-left-color: #38BDF8">
+              <div>
+                <div class="text-xs font-bold text-phonetic uppercase">Pronto para instalar</div>
+                <h3 class="font-bold text-base mt-0.5">🇫🇷 Adicionar Francês (1 clique)</h3>
+                <p class="text-xs text-muted mt-1">Inclui 6 aceleradores específicos (CaReFuL, Liaison, Falsos Cognatos, Sons Nasais sem IPA), 1 lição A1, 8 flashcards e 6 chunks!</p>
+              </div>
+              <button onclick="addFrenchPreset()" class="btn btn-primary shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i> Adicionar Francês
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Add Any Language with AI -->
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold text-base">+ Adicionar Qualquer Novo Idioma (com IA)</h3>
+            <p class="text-xs text-muted">Digite o idioma desejado (ex.: Espanhol, Alemão, Italiano, Japonês, Coreano). O Gemini vai gerar aceleradores específicos, 1 lição inicial, flashcards e chunks com fonética PT-BR (sem IPA).</p>
+            <form onsubmit="handleAddNewLanguageAI(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="new-lang-name" class="input-app flex-1" required placeholder="Nome do idioma (ex.: Espanhol)" />
+              <select id="new-lang-level" class="input-app sm:w-28"><option>A1</option><option>A2</option><option>B1</option></select>
+              <button type="submit" id="new-lang-btn" class="btn btn-primary shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Gerar com IA
+              </button>
+            </form>
+          </div>
+
+          <!-- Accelerators of Active Language -->
+          <div>
+            <h3 class="font-bold text-base mb-3">Aceleradores Específicos de ${active.flag} ${escapeHtml(active.name)}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${(active.accelerators || []).map(acc => `
+                <div class="card p-5 space-y-3">
+                  <div>
+                    <h4 class="font-bold text-sm text-white">${escapeHtml(acc.title)}</h4>
+                    <p class="text-xs text-muted mt-1">${escapeHtml(acc.summary)}</p>
+                  </div>
+                  <div class="space-y-2">
+                    ${(acc.examples || []).map(ex => `
+                      <div class="p-2.5 rounded-lg bg-app border border-app flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold text-white">${escapeHtml(ex.target)}</div>
+                          <div class="text-[11px] text-phonetic">${escapeHtml(ex.phonetic)}</div>
+                          <div class="text-[11px] text-muted">${escapeHtml(ex.pt)}</div>
+                        </div>
+                        <button onclick="speakText('${escapeHtml(ex.target.split('(')[0].trim()).replace(/'/g, "\\'")}', 0.9)" class="btn-icon !p-1.5 shrink-0">
+                          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addFrenchPreset() {
+      state.languages.fr = JSON.parse(JSON.stringify(FRENCH_PRESET));
+      state.activeLanguageId = 'fr';
+      currentLessonId = null;
+      saveState();
+      renderHeader();
+      renderSidebar();
+      renderView();
+      showToast('🇫🇷 Francês adicionado com aceleradores, lição e flashcards!');
+    }
+
+    // --- 7.9 SETTINGS & GITHUB ---
+    function renderSettingsView() {
+      return `
+        <div class="space-y-5 fade-in max-w-3xl">
+          <!-- Themes -->
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold text-base">Tema Escuro</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${[
+                { id: 'obsidian', name: 'Obsidian Indigo', dot: '#6366F1', phon: '#38BDF8' },
+                { id: 'emerald', name: 'Carbon Emerald', dot: '#10B981', phon: '#A3E635' },
+                { id: 'amber', name: 'Midnight Amber', dot: '#F59E0B', phon: '#67E8F9' }
+              ].map(t => `
+                <button onclick="setTheme('${t.id}')" class="p-3.5 rounded-xl border text-left transition ${state.theme === t.id ? 'border-accent bg-accent-soft' : 'border-app bg-app hover:bg-hover'}">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="w-3.5 h-3.5 rounded-full" style="background:${t.dot}"></span>
+                    <span class="w-3.5 h-3.5 rounded-full" style="background:${t.phon}"></span>
+                  </div>
+                  <div class="text-sm font-semibold">${t.name}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Local Gemini API Key -->
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold text-base">Chave da API do Gemini (apenas local)</h3>
+            <p class="text-xs text-muted">Opcional: se você hospedar este arquivo fora deste ambiente (ex.: no GitHub Pages), cole sua chave aqui. Ela fica salva <strong>somente no seu navegador (localStorage)</strong>. <span class="text-amber-400">Nunca coloque sua chave dentro do código público no GitHub!</span></p>
+            <div class="flex gap-2">
+              <input id="api-key-input" type="password" value="${escapeHtml(state.geminiApiKey || '')}" placeholder="AIza..." class="input-app flex-1" />
+              <button onclick="saveApiKey()" class="btn btn-primary shrink-0">Salvar</button>
+            </div>
+          </div>
+
+          <!-- Backup & Export -->
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold text-base">Backup &amp; Dados</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportBackupJSON()" class="btn btn-ghost text-xs"><i data-lucide="download" class="w-4 h-4"></i> Exportar JSON</button>
+              <label class="btn btn-ghost text-xs cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Importar JSON
+                <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+              <button onclick="openPhoneticGuideModal()" class="btn btn-ghost text-xs text-phonetic"><i data-lucide="ear" class="w-4 h-4"></i> Guia Fonético (Sem IPA)</button>
+              <button onclick="resetAllData()" class="btn btn-ghost text-xs text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i> Resetar dados</button>
+            </div>
+          </div>
+
+          <!-- GitHub Pages Guide -->
+          <div class="card p-5 space-y-3 border-l-4" style="border-left-color: var(--accent)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base">Hospedar gratuitamente no GitHub Pages</h3>
+              <button onclick="downloadPortableHTML()" class="btn btn-primary !py-2 text-xs">
+                <i data-lucide="file-code" class="w-4 h-4"></i> Baixar index.html (versão portátil)
+              </button>
+            </div>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs text-muted leading-relaxed">
+              <li>Clique em <strong>Baixar index.html</strong> acima.</li>
+              <li>Crie uma conta gratuita no GitHub e um novo repositório público (ex.: <code>lingualab</code>).</li>
+              <li>Clique em <strong>Add file → Upload files</strong> e envie o arquivo <code>index.html</code>.</li>
+              <li>No repositório, vá em <strong>Settings → Pages</strong>.</li>
+              <li>Em <em>Branch</em>, escolha <strong>main</strong> e clique em <strong>Save</strong>. Em poucos minutos seu site estará no ar grátis para sempre!</li>
+            </ol>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveApiKey() {
+      state.geminiApiKey = document.getElementById('api-key-input').value.trim();
+      saveState();
+      showToast('Chave da API salva apenas no seu navegador!');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lingualab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup JSON exportado!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data && data.languages) {
+            state = { ...getDefaultState(), ...data };
+            saveState();
+            setTheme(state.theme);
+            renderHeader();
+            renderSidebar();
+            renderView();
+            showToast('Backup importado com sucesso!');
+          }
+        } catch (err) {
+          showToast('Arquivo JSON inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      state = getDefaultState();
+      saveState();
+      setTheme(state.theme);
+      renderHeader();
+      renderSidebar();
+      renderView();
+      showToast('Dados restaurados para o padrão inicial.', 'info');
+    }
+
+    function downloadPortableHTML() {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      showToast('Arquivo index.html baixado! Pronto para subir no GitHub Pages.');
+    }
+
+    // =========================================================================
+    // 8. GEMINI API INTEGRATION (WITH EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function callGemini(userPrompt, systemInstruction, jsonMode = false) {
+      const apiKey = state.geminiApiKey || '';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+      if (jsonMode) {
+        payload.generationConfig = { responseMimeType: 'application/json' };
+      }
+
+      let lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Resposta vazia da IA.');
+          return text;
+        } catch (err) {
+          lastErr = err;
+          await new Promise(r => setTimeout(r, 900 * Math.pow(2, attempt)));
+        }
+      }
+      throw lastErr || new Error('Falha ao conectar com a IA.');
+    }
+
+    // --- Conversation Handler ---
+    async function handleConvSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('conv-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      state.convHistory.push({ role: 'user', text });
+      saveState();
+      renderView();
+      const msgBox = document.getElementById('conv-messages');
+      if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+
+      const btn = document.getElementById('conv-send-btn');
+      if (btn) btn.disabled = true;
+
+      const lang = getActiveLang();
+      const sys = `Você é um tutor paciente e encorajador de ${lang.name} (nível ${lang.level}) no cenário "${state.convScenario}".
+REGRA ABSOLUTA: É ESTRITAMENTE PROIBIDO usar símbolos IPA (/ə/, /θ/, /ð/, /ɪ/, /æ/, /ʃ/, /ŋ/, etc.). Use apenas transcrição fonética intuitiva em português do Brasil com sílaba tônica em MAIÚSCULAS (ex.: "rráu ár iú DÚ-in?").
+Responda EXCLUSIVAMENTE em JSON válido com as chaves:
+{
+  "target": "Sua resposta curta e natural em ${lang.name}",
+  "phonetic": "Transcrição fonética intuitiva em PT-BR (SEM IPA)",
+  "translation": "Tradução fiel em português do Brasil",
+  "tip": "Dica curta/correção gentil em PT-BR se o usuário cometeu algum erro ou escreveu em português (deixe string vazia se não precisar)"
+}`;
+
+      try {
+        const raw = await callGemini(text, sys, true);
+        const parsed = JSON.parse(raw);
+        state.convHistory.push({
+          role: 'assistant',
+          target: parsed.target || 'Great! Let us continue.',
+          phonetic: parsed.phonetic || 'grêit! lét âs kân-TÍ-niu.',
+          translation: parsed.translation || 'Ótimo! Vamos continuar.',
+          tip: parsed.tip || ''
+        });
+        state.dailyChecklist.output = true;
+        state.strands.output = Math.min(100, (state.strands.output || 0) + 3);
+        saveState();
+      } catch (err) {
+        state.convHistory.push({
+          role: 'assistant',
+          target: 'Sorry, I could not connect right now.',
+          phonetic: 'SÓ-ri, ái KÚD-ânt kâ-NÉKT ráit náu.',
+          translation: 'Desculpe, não consegui conectar agora. Verifique sua conexão ou configure uma chave da API Gemini em GitHub & Config.',
+          tip: ''
+        });
+        saveState();
+      }
+      renderView();
+      const box2 = document.getElementById('conv-messages');
+      if (box2) box2.scrollTop = box2.scrollHeight;
+    }
+
+    // --- Add New Language via AI ---
+    async function handleAddNewLanguageAI(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-lang-name').value.trim();
+      const level = document.getElementById('new-lang-level').value;
+      const btn = document.getElementById('new-lang-btn');
+      btn.disabled = true;
+      btn.innerHTML = 'Gerando...';
+
+      const sys = `Gere um pacote inicial JSON para aprender "${name}" (nível ${level}) no app LinguaLab.
+PROIBIDO usar IPA! Toda fonética deve ser aproximação em português do Brasil com sílaba tônica em MAIÚSCULAS.
+Retorne JSON válido com a estrutura:
+{
+  "id": "codigo-2-letras",
+  "name": "${name}",
+  "nativeName": "nome nativo",
+  "speechLang": "codigo BCP-47 ex: es-ES",
+  "flag": "emoji bandeira",
+  "level": "${level}",
+  "accelerators": [{"title":"...","summary":"...","examples":[{"target":"...","phonetic":"...","pt":"..."}]}],
+  "lessons": [{"title":"...","level":"${level}","description":"...","sentences":[{"text":"...","phonetic":"...","translation":"..."}]}],
+  "flashcards": [{"front":"...","phonetic":"...","back":"...","example":"...","examplePhonetic":"...","exampleTranslation":"...","category":"Básico","tip":"✨"}],
+  "chunks": [{"category":"Sobrevivência","text":"...","phonetic":"...","translation":"..."}]
+}
+Crie pelo menos 3 aceleradores específicos, 1 lição com 4 frases, 6 flashcards e 5 chunks.`;
+
+      try {
+        const raw = await callGemini(`Criar idioma ${name} nível ${level}`, sys, true);
+        const langObj = JSON.parse(raw);
+        const id = (langObj.id || name.toLowerCase().slice(0, 2)).replace(/[^a-z]/g, '') || ('lg' + Date.now());
+        langObj.id = id;
+        langObj.lessons = (langObj.lessons || []).map((l, i) => ({ ...l, id: `${id}-l${i}-${Date.now()}`, completed: false }));
+        langObj.flashcards = (langObj.flashcards || []).map((f, i) => ({ ...f, id: `${id}-f${i}-${Date.now()}`, interval: 0, ease: 2.5, reps: 0, due: 0 }));
+        langObj.chunks = (langObj.chunks || []).map((c, i) => ({ ...c, id: `${id}-c${i}-${Date.now()}` }));
+        langObj.accelerators = (langObj.accelerators || []).map((a, i) => ({ ...a, id: `${id}-a${i}-${Date.now()}` }));
+
+        state.languages[id] = langObj;
+        state.activeLanguageId = id;
+        currentLessonId = null;
+        saveState();
+        renderHeader();
+        renderSidebar();
+        renderView();
+        showToast(`${langObj.flag || '🌐'} ${langObj.name} adicionado com sucesso!`);
+      } catch (err) {
+        showToast('Não foi possível gerar o idioma agora. Verifique a chave Gemini em GitHub & Config.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> Gerar com IA';
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 9. FLOATING AI BOT EDITOR (LIVE JSON-ACTION EXECUTION)
+    // =========================================================================
+    function toggleAiBot(force) {
+      const panel = document.getElementById('ai-bot-panel');
+      const isHidden = panel.classList.contains('hidden');
+      const open = force !== undefined ? force : isHidden;
+      panel.classList.toggle('hidden', !open);
+      if (open) {
+        renderBotMessages();
+        document.getElementById('bot-input')?.focus();
+      }
+    }
+
+    function clearBotChat() {
+      state.botHistory = [state.botHistory[0]];
+      saveState();
+      renderBotMessages();
+    }
+
+    function renderBotMessages() {
+      const box = document.getElementById('bot-messages');
+      if (!box) return;
+      box.innerHTML = (state.botHistory || []).map(m => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="bg-accent text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] text-xs leading-relaxed">${escapeHtml(m.text)}</div></div>`;
+        }
+        return `
+          <div class="flex justify-start">
+            <div class="bg-app border border-app rounded-2xl rounded-tl-sm px-3 py-2.5 max-w-[92%] text-xs leading-relaxed space-y-2">
+              <div>${formatSimpleMarkdown(m.text)}</div>
+              ${(m.actions || []).map(a => `<div class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-2 py-1">✓ ${escapeHtml(a)}</div>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendBotPrompt(text) {
+      const input = document.getElementById('bot-input');
+      input.value = text;
+      handleBotSubmit({ preventDefault: () => {} });
+    }
+
+    async function handleBotSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('bot-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      state.botHistory.push({ role: 'user', text });
+      saveState();
+      renderBotMessages();
+
+      const btn = document.getElementById('bot-send-btn');
+      btn.disabled = true;
+
+      const lang = getActiveLang();
+      const sys = `Você é o Tutor & Editor IA embutido no app LinguaLab.
+Idioma ativo: ${lang.name} (id: "${lang.id}", nível ${lang.level}).
+REGRA ABSOLUTA: Sempre que citar qualquer exemplo em idioma estrangeiro, coloque logo abaixo/junto a transcrição fonética intuitiva em português do Brasil (MAIÚSCULAS na sílaba tônica). PROIBIDO usar IPA (/ə/, /θ/, /ð/, /ɪ/, /æ/, etc.).
+Quando o usuário pedir para adicionar, atualizar ou alterar algo no app, inclua no final da resposta um bloco delimitado exatamente por \`\`\`json-action e \`\`\` contendo um JSON (ou array) de ações suportadas:
+- {"action":"add_flashcards","languageId":"${lang.id}","items":[{"front":"...","phonetic":"...","back":"...","example":"...","examplePhonetic":"...","exampleTranslation":"...","category":"...","tip":"..."}]}
+- {"action":"add_lesson","languageId":"${lang.id}","lesson":{"title":"...","level":"A1","description":"...","sentences":[{"text":"...","phonetic":"...","translation":"..."}]}}
+- {"action":"add_chunks","languageId":"${lang.id}","items":[{"category":"...","text":"...","phonetic":"...","translation":"..."}]}
+- {"action":"add_accelerator","languageId":"${lang.id}","accelerator":{"title":"...","summary":"...","examples":[{"target":"...","phonetic":"...","pt":"..."}]}}
+- {"action":"add_language","language":{"id":"...","name":"...","nativeName":"...","speechLang":"...","flag":"...","level":"A1","accelerators":[...],"lessons":[...],"flashcards":[...],"chunks":[...]}}
+- {"action":"set_theme","theme":"obsidian|emerald|amber"}`;
+
+      try {
+        const reply = await callGemini(text, sys, false);
+        const applied = [];
+        const cleanText = reply.replace(/```json-action([\s\S]*?)```/gi, (_, jsonStr) => {
+          try {
+            const parsed = JSON.parse(jsonStr.trim());
+            const list = Array.isArray(parsed) ? parsed : [parsed];
+            list.forEach(act => {
+              const msg = executeBotAction(act);
+              if (msg) applied.push(msg);
+            });
+          } catch (err) {
+            console.warn('Erro ao aplicar json-action:', err);
+          }
+          return '';
+        }).trim();
+
+        state.botHistory.push({ role: 'assistant', text: cleanText || 'Pronto!', actions: applied });
+        saveState();
+        renderBotMessages();
+        renderHeader();
+        renderSidebar();
+        renderView();
+      } catch (err) {
+        state.botHistory.push({
+          role: 'assistant',
+          text: 'Não consegui conectar com a IA agora. Se estiver no GitHub Pages, adicione sua chave da API Gemini em **GitHub & Config**.',
+          actions: []
+        });
+        saveState();
+        renderBotMessages();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function executeBotAction(act) {
+      if (!act || !act.action) return null;
+      const targetLang = state.languages[act.languageId || state.activeLanguageId] || getActiveLang();
+
+      if (act.action === 'add_flashcards' && Array.isArray(act.items)) {
+        act.items.forEach((f, i) => {
+          targetLang.flashcards.unshift({
+            id: `fc-ai-${Date.now()}-${i}`,
+            front: f.front || '',
+            phonetic: f.phonetic || '',
+            back: f.back || '',
+            example: f.example || '',
+            examplePhonetic: f.examplePhonetic || '',
+            exampleTranslation: f.exampleTranslation || '',
+            category: f.category || 'IA',
+            tip: f.tip || '✨',
+            interval: 0, ease: 2.5, reps: 0, due: 0
+          });
+        });
+        return `${act.items.length} flashcards adicionados em ${targetLang.name}!`;
+      }
+      if (act.action === 'add_lesson' && act.lesson) {
+        const id = `l-ai-${Date.now()}`;
+        targetLang.lessons.unshift({ ...act.lesson, id, completed: false });
+        currentLessonId = id;
+        return `Lição "${act.lesson.title}" criada em ${targetLang.name}!`;
+      }
+      if (act.action === 'add_chunks' && Array.isArray(act.items)) {
+        act.items.forEach((c, i) => {
+          targetLang.chunks.unshift({ id: `c-ai-${Date.now()}-${i}`, ...c });
+        });
+        return `${act.items.length} chunks adicionados em ${targetLang.name}!`;
+      }
+      if (act.action === 'add_accelerator' && act.accelerator) {
+        targetLang.accelerators.unshift({ id: `a-ai-${Date.now()}`, ...act.accelerator });
+        return `Acelerador "${act.accelerator.title}" adicionado em ${targetLang.name}!`;
+      }
+      if (act.action === 'add_language' && act.language) {
+        const lg = act.language;
+        const id = lg.id || 'lg' + Date.now();
+        lg.id = id;
+        lg.lessons = (lg.lessons || []).map((l, i) => ({ ...l, id: `${id}-l${i}-${Date.now()}`, completed: false }));
+        lg.flashcards = (lg.flashcards || []).map((f, i) => ({ ...f, id: `${id}-f${i}-${Date.now()}`, interval: 0, ease: 2.5, reps: 0, due: 0 }));
+        lg.chunks = (lg.chunks || []).map((c, i) => ({ ...c, id: `${id}-c${i}-${Date.now()}` }));
+        lg.accelerators = (lg.accelerators || []).map((a, i) => ({ ...a, id: `${id}-a${i}-${Date.now()}` }));
+        state.languages[id] = lg;
+        state.activeLanguageId = id;
+        return `Idioma ${lg.flag || ''} ${lg.name} adicionado!`;
+      }
+      if (act.action === 'set_theme' && act.theme) {
+        setTheme(act.theme);
+        return `Tema alterado para ${act.theme}!`;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      updateStreak();
+      setTheme(state.theme || 'obsidian');
+      if (state.sidebarCollapsed) {
+        const sb = document.getElementById('sidebar');
+        sb.classList.add('sidebar-collapsed', 'w-20');
+        sb.classList.remove('w-64');
+      }
+      renderHeader();
+      renderSidebar();
+      renderView();
+      renderBotMessages();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
